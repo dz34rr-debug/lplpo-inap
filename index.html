@@ -3,39 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistem Rekonsiliasi LPLPO & Stok Opname Farmasi</title>
+  <title>LPLPO & Stok Opname Depo R.I 🐱</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { teal: {
+      50:'#f4f9f3',100:'#e6f1e7',200:'#d2e5d5',300:'#b4d2bb',400:'#93bf9e',500:'#78ae86',
+      600:'#5f9a6f',700:'#4f8560',800:'#3f6e4f',900:'#2f5440' } } } } };
+  </script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    body { font-family: 'Inter', sans-serif; }
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Nunito', sans-serif !important; background: linear-gradient(180deg,#f3f8f2 0%,#fbf8f0 100%) fixed !important; }
+    .bg-white { box-shadow: 0 8px 26px -14px rgba(79,133,96,.45); }
+    .rounded-xl, .rounded-lg { border-radius: 1.15rem !important; }
+    .border-slate-200 { border-color: #d9e9db !important; }
+    .cute-header { background: linear-gradient(120deg,#dcedde,#eef5e6 55%,#fbf1dc); border-bottom: 1px solid #cfe3d3; }
+    .sheet-tab { padding:.55rem 1.2rem; border-radius:999px; font-size:.8rem; font-weight:800; background:#e6f1e7; color:#5f8a6b; border:1px solid #cfe3d3; transition:all .2s; }
+    .sheet-tab:hover { background:#f0f7f0; }
+    .sheet-tab-on { background:#fff; color:#2f5440; border-color:#93bf9e; box-shadow:0 6px 16px -8px rgba(79,133,96,.6); }
+    .cat-bounce { display:inline-block; transition:transform .3s; }
+    .cat-bounce:hover { transform: rotate(-12deg) scale(1.15); }
+    button, label { transition: all .2s; }
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
+    
+    @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col relative">
 
-  <header class="bg-teal-700 text-white shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-      <div class="flex items-center space-x-3">
-        <div class="p-2.5 bg-teal-800 rounded-lg shadow-inner">
-          <i class="fa-solid fa-notes-medical text-2xl text-teal-200"></i>
-        </div>
+  <header class="cute-header">
+    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="text-4xl cat-bounce select-none">🐱</div>
         <div>
-          <h1 class="text-xl font-bold tracking-tight">LPLPO & Stok Opname Depo Farmasi</h1>
-          <p class="text-xs text-teal-200">Rekonsiliasi Mutasi Obat & Pembuat Laporan LPLPO Otomatis</p>
+          <h1 class="text-xl font-extrabold tracking-tight text-teal-900">LPLPO & Stok Opname Depo R.I <span class="text-base">🐾</span></h1>
+          <p class="text-xs text-teal-700">Rekonsiliasi mutasi obat & pembuat LPLPO otomatis, semangat ya! 😺</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="btnReset" onclick="resetAllData()" class="px-3 py-1.5 bg-teal-800/80 hover:bg-teal-900 text-xs font-semibold rounded-md transition duration-150 flex items-center gap-1.5 border border-teal-600">
-          <i class="fa-solid fa-arrows-rotate"></i> Reset Data
-        </button>
-      </div>
+      <button id="btnReset" onclick="resetAllData()" class="px-4 py-2 bg-white/80 hover:bg-white text-teal-800 text-xs font-bold rounded-full border border-teal-200 shadow-sm">🧶 Reset Data</button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+    <div class="flex flex-wrap gap-2">
+      <button id="tabSheet1" onclick="switchSheet(1)" class="sheet-tab sheet-tab-on">🐱 LPLPO & Stok Opname Depo R.I</button>
+      <button id="tabSheet2" onclick="switchSheet(2)" class="sheet-tab">🐾 DESK STOK OPNAME</button>
+    </div>
+    <div id="sheet1" class="space-y-6">
 
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
       <div class="flex border-b border-slate-200 mb-5">
@@ -153,7 +170,7 @@
           <input type="file" id="singleFileInput" accept=".xlsx, .xls" class="hidden" onchange="handleSingleFilePackage(event)">
           <div class="space-y-2">
             <i class="fa-solid fa-file-excel text-4xl text-teal-600 mb-2"></i>
-            <h3 class="text-sm font-semibold text-slate-700">Tarik & Lepas File Excel SO Gabungan di Sini</h3>
+            <h3 class="text-sm font-semibold text-slate-700">🐈 Tarik & Lepas File Excel SO Gabungan di Sini</h3>
             <p class="text-xs text-slate-400">File berisi sheet: SO, IN, O, RET, H, SALE, Worksheet</p>
             <button type="button" onclick="document.getElementById('singleFileInput').click()" class="mt-3 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm">
               Pilih File Excel
@@ -228,11 +245,137 @@
       </div>
     </div>
 
+
+    </div>
+    <div id="sheet2" class="hidden">
+    <div id="compareSection" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800">🐾 DESK STOK OPNAME <span class="text-xs font-semibold text-teal-600 ml-1">banding selisih LPLPO vs selisih fisik Depo R.I</span></h2>
+          <p class="text-xs text-slate-500 mt-1">Unggah <b>LPLPO.xlsx</b> (hanya sheet <b>LPLPO</b> yang dibaca) untuk mengetahui apakah plus/minus di kolom SELISIH LPLPO berasal dari Depo RI atau dari depo/gudang lain.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="cmpMonth" onchange="onMonthChange()" class="hidden text-xs border border-slate-300 rounded-md px-2 py-1.5 bg-white"></select>
+          <input type="file" id="file-lplpo" accept=".xlsx, .xls" class="hidden" onchange="handleLplpoFile(event)">
+          <label for="file-lplpo" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-md cursor-pointer flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih LPLPO.xlsx
+          </label>
+        </div>
+      </div>
+      <p id="cmpFileLabel" class="text-[11px] text-slate-400">Belum ada file LPLPO dipilih.</p>
+      <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded p-2">
+        Arah selisih disamakan dengan Excel LPLPO: <b>SELISIH = SO − SISA</b>. Selisih Depo RI = Fisik (Worksheet) − Sisa (Sistem). Positif = stok fisik lebih banyak dari catatan, negatif = lebih sedikit.
+      </p>
+
+      <details id="dupPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+        <summary class="cursor-pointer text-xs font-bold text-amber-800">😿 Nama ganda di sheet LPLPO: <span id="dupCount">0</span> obat (klik untuk melihat letak barisnya)</summary>
+        <p id="dupInfo" class="text-[11px] text-slate-600 mt-2"></p>
+        <div class="overflow-x-auto max-h-72 overflow-y-auto mt-2 border border-amber-100 rounded-lg bg-white">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-amber-50 text-amber-800 sticky top-0"><tr>
+              <th class="py-2 px-3">Nama Barang</th><th class="py-2 px-3">Kode</th>
+              <th class="py-2 px-3">Baris di Excel</th><th class="py-2 px-3">Selisih tiap baris</th><th class="py-2 px-3">Perlakuan</th>
+            </tr></thead>
+            <tbody id="dupBody"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div id="cmpHint" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2.5">
+        😺 Proses dulu data Depo RI di lembar pertama (Mode 1 atau Mode 2) dan unggah LPLPO.xlsx. Hasil banding muncul otomatis setelah keduanya siap.
+      </div>
+
+      <div id="cmpResult" class="hidden space-y-4">
+        <div id="cmpCards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+        <div class="flex flex-col md:flex-row gap-3 justify-between">
+          <div class="flex flex-1 gap-2">
+            <input type="text" id="cmpSearch" oninput="renderCompare()" placeholder="Cari kode atau nama obat..." class="flex-1 text-xs border border-slate-300 rounded-md px-3 py-2">
+            <select id="cmpFilter" onchange="renderCompare()" class="text-xs border border-slate-300 rounded-md px-2 py-2 bg-white">
+              <option value="issue">Semua yang selisih</option>
+              <option value="full">Sepenuhnya Depo RI</option>
+              <option value="part">Sebagian dari Depo RI</option>
+              <option value="other">Bukan dari Depo RI</option>
+              <option value="opp">Depo RI berlawanan / lebih besar</option>
+              <option value="riOnly">Hanya di Depo RI (LPLPO = 0)</option>
+              <option value="all">Semua item</option>
+            </select>
+          </div>
+          <button onclick="exportCompare()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md flex items-center gap-1.5 justify-center">
+            <i class="fa-solid fa-file-excel"></i> Download Hasil Banding
+          </button>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[520px] overflow-y-auto border border-slate-200 rounded-lg">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-600 sticky top-0">
+              <tr>
+                <th class="py-2 px-3">Baris LPLPO</th>
+                <th class="py-2 px-3">Kode</th>
+                <th class="py-2 px-3">Nama Barang</th>
+                <th class="py-2 px-3 text-right">Selisih LPLPO</th>
+                <th class="py-2 px-3 text-right">Selisih Depo RI</th>
+                <th class="py-2 px-3 text-right">Di luar Depo RI</th>
+                <th class="py-2 px-3">Keterangan</th>
+              </tr>
+            </thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+        </div>
+        <p id="cmpNote" class="text-[11px] text-slate-400"></p>
+      </div>
+    </div>
+
+    </div>
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-    Aplikasi Otomatisasi Formulir LPLPO Farmasi Rumah Sakit &copy; 2026
+    🐾 LPLPO & Stok Opname Depo R.I &copy; 2026 — dibuat dengan 💚 dan banyak kucing 🐱
   </footer>
+
+  <!-- MODAL DETAIL PERHITUNGAN -->
+  <div id="calcModal" class="fixed inset-0 bg-slate-900/40 hidden z-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
+    <div class="bg-white rounded-2xl shadow-xl border border-teal-100 w-full max-w-sm overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-teal-500 to-emerald-600 p-4 flex justify-between items-center text-white">
+        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-calculator"></i> Rincian Sisa Sistem (Depo RI)</h3>
+        <button onclick="closeCalcModal()" class="text-white hover:text-slate-200 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p id="modalNama" class="text-sm font-extrabold text-slate-800 border-b border-slate-100 pb-2 mb-3 leading-tight"></p>
+        
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-slate-500 font-medium">Stok Awal (SO Lalu)</span>
+          <span id="modalAwal" class="font-mono font-bold text-slate-700">0</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-emerald-600 font-medium"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Masuk (IN)</span>
+          <span id="modalIn" class="font-mono font-bold text-emerald-700">0</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-blue-600 font-medium"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Retur</span>
+          <span id="modalRet" class="font-mono font-bold text-blue-700">0</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-purple-600 font-medium"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Hibah</span>
+          <span id="modalH" class="font-mono font-bold text-purple-700">0</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-amber-600 font-medium"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Keluar (OUT)</span>
+          <span id="modalOut" class="font-mono font-bold text-amber-700">0</span>
+        </div>
+        <div class="flex justify-between items-center text-xs">
+          <span class="text-rose-600 font-medium"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Penjualan (SALE)</span>
+          <span id="modalSale" class="font-mono font-bold text-rose-700">0</span>
+        </div>
+        
+        <div class="border-t border-dashed border-slate-300 pt-3 mt-3 flex justify-between items-center">
+          <span class="text-sm font-extrabold text-teal-800">= Sisa (Sistem)</span>
+          <span id="modalSisa" class="text-base font-mono font-black text-teal-700 bg-teal-50 px-3 py-1 rounded-md">0</span>
+        </div>
+      </div>
+      <div class="bg-slate-50 p-3 text-center border-t border-slate-100">
+        <p class="text-[10px] text-slate-400">🐾 Terhitung otomatis berdasarkan mutasi SIMRS</p>
+      </div>
+    </div>
+  </div>
 
   <script>
     const rawFiles = {
@@ -533,6 +676,7 @@
       document.getElementById('resultSection').classList.remove('hidden');
 
       renderTable(calculatedLPLPO);
+      runComparison();
     }
 
     function renderTable(data) {
@@ -737,6 +881,260 @@
         const dummySheet = XLSX.utils.aoa_to_sheet([['Data Kosong']]);
         XLSX.utils.book_append_sheet(targetWb, dummySheet, sheetTitle);
       }
+    }
+
+
+    // ===== FITUR BANDING LPLPO (sheet "LPLPO") VS SELISIH FISIK DEPO RI =====
+    const MONTHS = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+    const lplpoState = { rowOffset: 0, dupGroups: [], rows: null, hRow: -1, nameCol: 2, kodeCol: 1, months: [], dupCount: 0, map: null };
+    let compareRows = [];
+
+    const CAT = {
+      full:   { label: 'Sepenuhnya Depo RI',            cls: 'bg-emerald-50 text-emerald-700', card: 'border-emerald-200' },
+      part:   { label: 'Sebagian dari Depo RI',          cls: 'bg-amber-50 text-amber-700',     card: 'border-amber-200' },
+      other:  { label: 'Bukan dari Depo RI',             cls: 'bg-rose-50 text-rose-700',       card: 'border-rose-200' },
+      opp:    { label: 'Depo RI berlawanan / lebih besar', cls: 'bg-purple-50 text-purple-700', card: 'border-purple-200' },
+      riOnly: { label: 'Hanya di Depo RI (LPLPO = 0)',   cls: 'bg-blue-50 text-blue-700',       card: 'border-blue-200' }
+    };
+
+    function handleLplpoFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase() === 'LPLPO');
+        if (!sheetName) {
+          alert('Sheet bernama "LPLPO" tidak ditemukan di file ini.');
+          return;
+        }
+        lplpoState.rowOffset = XLSX.utils.decode_range(wb.Sheets[sheetName]['!ref']).s.r;
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
+
+        let hRow = -1, nameCol = -1;
+        for (let i = 0; i < Math.min(rows.length, 30) && hRow === -1; i++) {
+          const r = rows[i] || [];
+          for (let j = 0; j < r.length; j++) {
+            const v = cleanName(r[j]);
+            if (v === 'NAMA OBAT' || v === 'NAMA BARANG') { hRow = i; nameCol = j; break; }
+          }
+        }
+        if (hRow === -1) { alert('Header "NAMA OBAT" tidak ditemukan di sheet LPLPO.'); return; }
+
+        let kodeCol = nameCol - 1;
+        (rows[hRow] || []).forEach((c, j) => { if (cleanName(c) === 'KODE') kodeCol = j; });
+
+        const months = [];
+        (rows[hRow] || []).forEach((c, j) => {
+          const v = cleanName(c);
+          if (MONTHS.includes(v)) months.push({ name: v, col: j });
+        });
+        if (months.length === 0) { alert('Kolom bulan (JANUARI, FEBRUARI, ...) tidak ditemukan.'); return; }
+
+        Object.assign(lplpoState, { rows, hRow, nameCol, kodeCol, months });
+
+        const sel = document.getElementById('cmpMonth');
+        sel.innerHTML = months.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+        sel.value = months.some(m => m.name === 'OKTOBER') ? 'OKTOBER' : months[months.length - 1].name;
+        sel.classList.remove('hidden');
+
+        const label = document.getElementById('cmpFileLabel');
+        label.innerText = `${file.name} — sheet "${sheetName}" terbaca`;
+        label.className = 'text-[11px] text-teal-700 font-medium';
+        onMonthChange();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function switchSheet(n) {
+      document.getElementById('sheet1').classList.toggle('hidden', n !== 1);
+      document.getElementById('sheet2').classList.toggle('hidden', n !== 2);
+      document.getElementById('tabSheet1').className = 'sheet-tab' + (n === 1 ? ' sheet-tab-on' : '');
+      document.getElementById('tabSheet2').className = 'sheet-tab' + (n === 2 ? ' sheet-tab-on' : '');
+    }
+
+    function onMonthChange() {
+      const monthName = document.getElementById('cmpMonth').value;
+      const m = lplpoState.months.find(x => x.name === monthName);
+      if (!m) return;
+      const subRow = lplpoState.rows[lplpoState.hRow + 1] || [];
+      let selCol = -1;
+      for (let j = m.col; j < subRow.length; j++) {
+        if (cleanName(subRow[j]) === 'SELISIH') { selCol = j; break; }
+      }
+      if (selCol === -1) { alert(`Kolom SELISIH untuk bulan ${monthName} tidak ditemukan.`); return; }
+
+      const groups = {};
+      let order = 0;
+      for (let i = lplpoState.hRow + 1; i < lplpoState.rows.length; i++) {
+        const r = lplpoState.rows[i];
+        if (!r) continue;
+        const nm = r[lplpoState.nameCol];
+        if (typeof nm !== 'string' || !nm.trim() || !isNaN(Number(nm))) continue;
+        const key = cleanName(nm), rawKey = nm.trim().toUpperCase();
+        const v = parseFloat(r[selCol]);
+        const sel = isNaN(v) ? 0 : v;
+        const kode = r[lplpoState.kodeCol] || '';
+        if (!groups[key]) groups[key] = { kode, nama: nm.trim(), order: order++, rows: [], raws: {} };
+        groups[key].rows.push({ row: i + 1 + lplpoState.rowOffset, kode, sel });
+        if (!(rawKey in groups[key].raws)) groups[key].raws[rawKey] = sel;
+      }
+      const map = {}, dupGroups = [];
+      Object.keys(groups).forEach(key => {
+        const g = groups[key];
+        const sel = Object.values(g.raws).reduce((x, y) => x + y, 0);
+        map[key] = { kode: g.kode, nama: g.nama, sel, order: g.order, rows: g.rows.map(x => x.row) };
+        if (g.rows.length > 1) dupGroups.push({ ...g, sel, same: Object.keys(g.raws).length === 1 });
+      });
+      lplpoState.map = map;
+      lplpoState.dupGroups = dupGroups;
+      renderDup();
+      runComparison();
+    }
+
+    function renderDup() {
+      const d = lplpoState.dupGroups;
+      document.getElementById('dupPanel').classList.toggle('hidden', d.length === 0);
+      document.getElementById('dupCount').innerText = d.length;
+      const nSama = d.filter(g => g.same).length;
+      document.getElementById('dupInfo').innerText =
+        `${nSama} obat tertulis persis sama (nilainya dihitung 1x, seperti VLOOKUP Excel) dan ${d.length - nSama} obat hanya beda spasi ganda pada nama (dianggap dua catatan SO berbeda, selisihnya dijumlahkan).`;
+      document.getElementById('dupBody').innerHTML = d.map(g => `
+        <tr class="border-b border-amber-50">
+          <td class="py-1.5 px-3 font-medium text-slate-800">${g.nama}</td>
+          <td class="py-1.5 px-3 font-mono text-[11px] text-slate-500">${g.kode}</td>
+          <td class="py-1.5 px-3 font-mono">${g.rows.map(x => x.row).join(', ')}</td>
+          <td class="py-1.5 px-3 font-mono">${g.rows.map(x => x.sel).join(' | ')}</td>
+          <td class="py-1.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${g.same ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'}">${g.same ? 'Dihitung 1x' : 'Dijumlahkan'}</span></td>
+        </tr>`).join('');
+    }
+
+    function classify(L, ri) {
+      if (L !== 0 && ri === 0) return 'other';
+      if (L === 0 && ri !== 0) return 'riOnly';
+      if (L === 0 && ri === 0) return 'ok';
+      if (L === ri) return 'full';
+      if (Math.sign(L) === Math.sign(ri) && Math.abs(ri) < Math.abs(L)) return 'part';
+      return 'opp';
+    }
+
+    function runComparison() {
+      const ready = lplpoState.map && calculatedLPLPO.length > 0;
+      document.getElementById('cmpHint').classList.toggle('hidden', !!ready);
+      document.getElementById('cmpResult').classList.toggle('hidden', !ready);
+      if (!ready) return;
+
+      const riMap = {};
+      calculatedLPLPO.forEach((it, idx) => {
+        const key = cleanName(it.nama);
+        if (!(key in riMap)) riMap[key] = { kode: it.kode, nama: it.nama, ri: -it.selisihFisik, idx };
+      });
+
+      const keys = new Set([...Object.keys(lplpoState.map), ...Object.keys(riMap)]);
+      compareRows = [];
+      keys.forEach(key => {
+        const a = lplpoState.map[key], b = riMap[key];
+        const L = a ? a.sel : 0;
+        const ri = b ? b.ri : 0;
+        compareRows.push({
+          kode: (a && a.kode) || (b && b.kode) || '',
+          nama: (a && a.nama) || (b && b.nama),
+          L, ri, luar: L - ri, cat: classify(L, ri),
+          rows: a ? a.rows : [],
+          order: a ? a.order : 1e6 + b.idx,   
+          inRI: !!b
+        });
+      });
+      compareRows.sort((x, y) => x.order - y.order);
+
+      const counts = { full: 0, part: 0, other: 0, opp: 0, riOnly: 0 };
+      compareRows.forEach(r => { if (counts[r.cat] !== undefined) counts[r.cat]++; });
+      const totalL = compareRows.filter(r => r.L !== 0).length;
+
+      document.getElementById('cmpCards').innerHTML =
+        `<div class="p-3 rounded-lg border border-slate-200 bg-teal-50"><p class="text-[11px] text-slate-500">🐱 Item selisih di LPLPO (≠ 0)</p><p class="text-xl font-extrabold text-teal-900">${totalL}</p></div>` +
+        Object.keys(CAT).map(k => `
+          <button onclick="document.getElementById('cmpFilter').value='${k}';renderCompare()" class="text-left p-3 rounded-lg border ${CAT[k].card} ${CAT[k].cls} hover:shadow-md transition">
+            <p class="text-[11px]">${CAT[k].label}</p><p class="text-xl font-extrabold">${counts[k]}</p>
+          </button>`).join('');
+
+      const notInRI = compareRows.filter(r => r.L !== 0 && !r.inRI).length;
+      document.getElementById('cmpNote').innerText =
+        `Urutan obat mengikuti sheet LPLPO (obat yang hanya ada di Depo RI diletakkan paling bawah). ` +
+        `${notInRI} item selisih di LPLPO tidak ada di daftar Depo RI, otomatis masuk "Bukan dari Depo RI". 🐾`;
+      renderCompare();
+    }
+
+    function renderCompare() {
+      const q = document.getElementById('cmpSearch').value.toLowerCase();
+      const f = document.getElementById('cmpFilter').value;
+      const fmt = n => (n > 0 ? '+' + n : String(n));
+      
+      const data = compareRows.filter(r => {
+        if (f === 'all') { /* semua */ }
+        else if (f === 'issue') { if (r.cat === 'ok') return false; }
+        else if (r.cat !== f) return false;
+        return !q || String(r.kode).toLowerCase().includes(q) || r.nama.toLowerCase().includes(q);
+      });
+      
+      document.getElementById('cmpBody').innerHTML = data.map(r => {
+        const c = CAT[r.cat];
+        // Membuat string nama aman untuk dipanggil dalam fungsi javascript showCalculation
+        const safeName = r.nama.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+        return `<tr class="border-b border-slate-100 hover:bg-teal-50/60">
+          <td class="py-1.5 px-3 font-mono text-[11px] text-slate-500">${r.rows.length ? r.rows.join(', ') : '-'}${r.rows.length > 1 ? ' 😿' : ''}</td>
+          <td class="py-1.5 px-3 font-mono text-[11px] text-slate-500">${r.kode}</td>
+          <td class="py-1.5 px-3 font-medium text-slate-800 flex items-center">
+            ${r.nama} 
+            <button onclick="showCalculation('${safeName}')" class="ml-1.5 cat-bounce inline-flex cursor-pointer text-base bg-slate-100 hover:bg-teal-100 rounded-full w-6 h-6 items-center justify-center transition shadow-sm" title="Klik untuk lihat perhitungan sisa sistem">🐈</button>
+          </td>
+          <td class="py-1.5 px-3 text-right font-mono font-semibold">${fmt(r.L)}</td>
+          <td class="py-1.5 px-3 text-right font-mono text-teal-700 font-semibold">${fmt(r.ri)}</td>
+          <td class="py-1.5 px-3 text-right font-mono text-rose-700 font-semibold">${fmt(r.luar)}</td>
+          <td class="py-1.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${c ? c.cls : 'bg-slate-100 text-slate-500'}">${c ? c.label : 'Cocok'}</span></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">😺 Tidak ada data</td></tr>';
+    }
+
+    function exportCompare() {
+      if (!compareRows.length) return;
+      const month = document.getElementById('cmpMonth').value;
+      const rows = [['Baris LPLPO', 'Kode', 'Nama Barang', `Selisih LPLPO ${month}`, 'Selisih Depo RI (Fisik-Sisa)', 'Di luar Depo RI', 'Keterangan']];
+      compareRows.filter(r => r.cat !== 'ok').forEach(r => {
+        rows.push([r.rows.join(', '), r.kode, r.nama, r.L, r.ri, r.luar, CAT[r.cat].label]);
+      });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'DESK STOK OPNAME');
+      const dup = [['Nama Barang', 'Kode', 'Baris di Excel', 'Selisih tiap baris', 'Perlakuan']];
+      lplpoState.dupGroups.forEach(g => dup.push([g.nama, g.kode, g.rows.map(x => x.row).join(', '), g.rows.map(x => x.sel).join(' | '), g.same ? 'Dihitung 1x' : 'Dijumlahkan']));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dup), 'Nama Ganda LPLPO');
+      XLSX.writeFile(wb, `DESK_STOK_OPNAME_${month}.xlsx`);
+    }
+
+    // FUNGSI UNTUK MENAMPILKAN DAN MENUTUP MODAL PERHITUNGAN
+    function showCalculation(namaItem) {
+      const item = calculatedLPLPO.find(x => x.nama === namaItem);
+      
+      if (!item) {
+        alert("Meow! 😿 Obat ini hanya ada di file gabungan LPLPO pusat, namun belum pernah kamu masukkan / tidak ditemukan dalam data Stok Awal (SO) Depo R.I.");
+        return;
+      }
+      
+      document.getElementById('modalNama').innerText = item.nama;
+      document.getElementById('modalAwal').innerText = item.awal;
+      document.getElementById('modalIn').innerText = item.in;
+      document.getElementById('modalRet').innerText = item.ret;
+      document.getElementById('modalH').innerText = item.h;
+      document.getElementById('modalOut').innerText = item.out;
+      document.getElementById('modalSale').innerText = item.sale;
+      document.getElementById('modalSisa').innerText = item.sisa;
+      
+      document.getElementById('calcModal').classList.remove('hidden');
+    }
+
+    function closeCalcModal() {
+      document.getElementById('calcModal').classList.add('hidden');
     }
 
     function resetAllData() {
