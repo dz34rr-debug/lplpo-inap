@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Nunito', sans-serif !important; background: linear-gradient(180deg,#f3f8f2 0%,#fbf8f0 100%) fixed !important; }
-    .bg-white { box-shadow: 0 8px 26px -14px rgba(79,133,96,.45); }
+    body { font-family: 'Nunito', sans-serif !important; }
+    .bg-white-glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); box-shadow: 0 8px 26px -14px rgba(79,133,96,.45); }
     .rounded-xl, .rounded-lg { border-radius: 1.15rem !important; }
     .border-slate-200 { border-color: #d9e9db !important; }
     .cute-header { background: linear-gradient(120deg,#dcedde,#eef5e6 55%,#fbf1dc); border-bottom: 1px solid #cfe3d3; }
@@ -30,371 +30,542 @@
     
     @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     .animate-pop { animation: popIn 0.2s ease-out forwards; }
+    .fade-in { animation: popIn 0.4s ease-out forwards; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col relative">
+<body class="bg-[url('https://i.postimg.cc/bvCK4q7V/1793889711112.jpg')] bg-cover bg-center bg-fixed min-h-screen text-slate-800 antialiased font-sans flex flex-col before:content-[''] before:absolute before:inset-0 before:bg-white/30 before:-z-10 relative z-0">
 
-  <header class="cute-header">
-    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
-      <div class="flex items-center gap-3">
-        <div class="text-4xl cat-bounce select-none">🐱</div>
+  <!-- ================= LOGIN SECTION ================= -->
+  <section id="login-section" class="flex-1 flex items-center justify-center p-4 fade-in">
+    <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl max-w-sm w-full p-8 border border-teal-200 text-center">
+      <div class="text-6xl cat-bounce mb-3">🐱</div>
+      <h2 class="text-2xl font-extrabold text-teal-900 leading-tight mb-1">LPLPO & Stok<br>Depo R.I</h2>
+      <p class="text-[11px] text-teal-600 font-semibold mb-6">Rekonsiliasi mutasi obat & SO otomatis🐾</p>
+      
+      <form id="login-form" class="space-y-4 text-left">
         <div>
-          <h1 class="text-xl font-extrabold tracking-tight text-teal-900">LPLPO & Stok Opname Depo R.I <span class="text-base">🐾</span></h1>
-          <p class="text-xs text-teal-700">Rekonsiliasi mutasi obat & pembuat LPLPO otomatis, semangat ya! 😺</p>
+          <label class="block text-xs font-bold text-teal-800 mb-1">Email</label>
+          <input id="login-email" type="email" required class="w-full px-3 py-2 border border-teal-200 bg-teal-50/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-teal-800 mb-1">Password</label>
+          <input id="login-pass" type="password" required class="w-full px-3 py-2 border border-teal-200 bg-teal-50/50 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+        <div id="login-error" class="hidden p-2 rounded bg-red-100 text-red-700 text-xs font-bold text-center"></div>
+        <button id="btn-login" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-all mt-2">
+          Gass in 🐾
+        </button>
+      </form>
+      <hr class="my-5 border-teal-100">
+      <p class="text-[10px] text-teal-500 font-bold">powered by Meowdive</p>
+    </div>
+  </section>
+
+  <!-- ================= APP CONTENT ================= -->
+  <div id="app-content" class="hidden flex-1 flex flex-col w-full fade-in">
+    <header class="cute-header sticky top-0 z-40 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
+        <div class="flex items-center gap-3">
+          <div class="text-3xl cat-bounce select-none">🐱</div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight text-teal-900">LPLPO & Stok Opname Depo R.I</h1>
+            <p class="text-[10px] text-teal-700">Tersinkronisasi otomatis dengan Cloud ☁️</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="cloud-status" class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-1 rounded-full"><i class="fa-solid fa-cloud-check"></i> Tersimpan</span>
+          <button onclick="logout()" class="px-3 py-1.5 bg-white/80 hover:bg-white text-teal-800 text-xs font-bold rounded-full border border-teal-200 shadow-sm transition"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
         </div>
       </div>
-      <button id="btnReset" onclick="resetAllData()" class="px-4 py-2 bg-white/80 hover:bg-white text-teal-800 text-xs font-bold rounded-full border border-teal-200 shadow-sm">🧶 Reset Data</button>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
-    <div class="flex flex-wrap gap-2">
-      <button id="tabSheet1" onclick="switchSheet(1)" class="sheet-tab sheet-tab-on">🐱 LPLPO & Stok Opname Depo R.I</button>
-      <button id="tabSheet2" onclick="switchSheet(2)" class="sheet-tab">🐾 DESK STOK OPNAME</button>
-    </div>
-    <div id="sheet1" class="space-y-6">
-
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-      <div class="flex border-b border-slate-200 mb-5">
-        <button id="tabBtnMulti" onclick="switchMode('multi')" class="px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2">
-          <i class="fa-solid fa-folder-tree"></i> Mode 1: Upload File Terpisah (7 Berkas)
-        </button>
-        <button id="tabBtnSingle" onclick="switchMode('single')" class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">
-          <i class="fa-solid fa-file-excel"></i> Mode 2: 1 File Gabungan (All-in-One)
-        </button>
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+      <!-- Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button id="tabSheet1" onclick="switchSheet(1)" class="sheet-tab sheet-tab-on">🐱 LPLPO & Stok Opname Depo R.I</button>
+        <button id="tabSheet2" onclick="switchSheet(2)" class="sheet-tab">🐾 DESK STOK OPNAME</button>
       </div>
 
-      <div id="panelMulti" class="space-y-4">
-        <p class="text-xs text-slate-500 mb-3">
-          <i class="fa-solid fa-circle-info text-teal-600 mr-1"></i> Unggah berkas Excel/CSV secara terpisah dari SIMRS. Aplikasi membaca kolom <b>"Jumlah Retur" (Kolom H)</b> dan mengabaikan nomor urut atau harga retur.
-        </p>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <!-- Sheet 1: LPLPO -->
+      <div id="sheet1" class="space-y-6">
+        <div class="bg-white-glass rounded-xl border border-slate-200 p-5">
+          <div class="flex border-b border-slate-200 mb-5">
+            <button id="tabBtnMulti" onclick="switchMode('multi')" class="px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2">
+              <i class="fa-solid fa-folder-tree"></i> Mode 1: Upload Terpisah (7 Berkas)
+            </button>
+            <button id="tabBtnSingle" onclick="switchMode('single')" class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">
+              <i class="fa-solid fa-file-excel"></i> Mode 2: 1 File Gabungan
+            </button>
+          </div>
+
+          <div id="panelMulti" class="space-y-4">
+            <p class="text-[11px] text-slate-500 mb-3 bg-teal-50/50 p-2 rounded-lg border border-teal-100">
+              <i class="fa-solid fa-circle-info text-teal-600 mr-1"></i> <b>Info Cloud:</b> Jika Anda hanya ingin melihat data, tabel di bawah adalah data terakhir yang Anda simpan. Jika ingin men-download Excel dengan RUMUS lengkap, Anda harus meng-upload ulang file sumbernya di sini.
+            </p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <!-- Upload Boxes -->
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-cubes text-teal-600 mr-1"></i> 1. Stok Awal</span>
+                  <span id="badge-master" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-master" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'master')">
+                <label for="file-master" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-master" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle-down text-emerald-600 mr-1"></i> 2. Masuk (IN)</span>
+                  <span id="badge-in" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-in" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'in')">
+                <label for="file-in" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-in" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle-up text-amber-600 mr-1"></i> 3. Keluar (OUT)</span>
+                  <span id="badge-out" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-out" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'out')">
+                <label for="file-out" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-out" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-rotate-left text-blue-600 mr-1"></i> 4. Retur Resep</span>
+                  <span id="badge-ret" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-ret" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'ret')">
+                <label for="file-ret" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-ret" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-hand-holding-medical text-purple-600 mr-1"></i> 5. Obat Hibah</span>
+                  <span id="badge-h" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-h" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'h')">
+                <label for="file-h" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-h" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-cart-shopping text-rose-600 mr-1"></i> 6. Penjualan</span>
+                  <span id="badge-sale" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-sale" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'sale')">
+                <label for="file-sale" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-sale" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-clipboard-check text-teal-600 mr-1"></i> 7. Worksheet</span>
+                  <span id="badge-ws" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                </div>
+                <input type="file" id="file-ws" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'ws')">
+                <label for="file-ws" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                </label>
+                <p id="label-ws" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+              </div>
+
+              <div class="p-3.5 rounded-lg bg-teal-50/80 border border-teal-200 flex flex-col justify-center items-center shadow-inner">
+                <button onclick="executeMultiProcess()" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold text-xs transition duration-150 shadow-sm flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-calculator"></i> Hitung & Simpan Cloud
+                </button>
+                <span class="text-[10px] text-teal-700 mt-2 text-center">Data akan disimpan permanen ke server</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="panelSingle" class="hidden">
+            <div id="dropZone" class="border-2 border-dashed border-teal-300 rounded-xl p-8 text-center bg-teal-50/50 hover:bg-teal-100/50 transition cursor-pointer">
+              <input type="file" id="singleFileInput" accept=".xlsx, .xls" class="hidden" onchange="handleSingleFilePackage(event)">
+              <div class="space-y-2">
+                <i class="fa-solid fa-file-excel text-4xl text-teal-600 mb-2"></i>
+                <h3 class="text-sm font-semibold text-slate-700">🐱ྀི ⋆🐾° ᡣ𐭩 Tarik & Lepas File Excel SO Gabungan di Sini</h3>
+                <p class="text-[11px] text-slate-500">File berisi sheet: SO, IN, O, RET, H, SALE, Worksheet</p>
+                <button type="button" onclick="document.getElementById('singleFileInput').click()" class="mt-3 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                  Pilih File Excel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="statsSection" class="hidden grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white-glass p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Item Obat</p>
+            <p id="statTotalItems" class="text-2xl font-black text-slate-700 mt-1">0</p>
+          </div>
+          <div class="bg-white-glass p-4 rounded-xl border border-slate-200 shadow-sm border-b-4 border-b-emerald-500">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Stok Cocok (Sisa=Fisik)</p>
+            <p id="statMatch" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+          </div>
+          <div class="bg-white-glass p-4 rounded-xl border border-slate-200 shadow-sm border-b-4 border-b-amber-500">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Selisih Fisik (Sisa≠Fisik)</p>
+            <p id="statDiffFisik" class="text-2xl font-black text-amber-600 mt-1">0</p>
+          </div>
+          <div class="bg-white-glass p-4 rounded-xl border border-slate-200 shadow-sm border-b-4 border-b-rose-500">
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Selisih Real (Real≠Sisa)</p>
+            <p id="statDiffReal" class="text-2xl font-black text-rose-600 mt-1">0</p>
+          </div>
+        </div>
+
+        <div id="resultSection" class="hidden bg-white-glass rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3 bg-white/50">
+            <div class="flex items-center gap-3 w-full md:w-auto">
+              <div class="relative w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                <input type="text" id="searchInput" oninput="filterTable()" placeholder="Cari kode atau nama obat..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+              </div>
+              <select id="statusFilter" onchange="filterTable()" class="text-xs py-1.5 px-3 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium">
+                <option value="all">Semua Status</option>
+                <option value="selisih_fisik">Selisih Fisik (Sisa ≠ Fisik)</option>
+                <option value="selisih_real">Selisih Real (Real ≠ Sisa)</option>
+                <option value="cocok">Semua Cocok (= 0)</option>
+              </select>
+            </div>
+            <button onclick="exportToIdenticalExcel()" class="w-full md:w-auto px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 shadow transition">
+              <i class="fa-solid fa-file-excel text-sm"></i> Download Excel LPLPO
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-[560px] custom-scrollbar bg-white/80">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100/90 backdrop-blur-md text-slate-700 sticky top-0 z-10 shadow-sm border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">Kode</th>
+                  <th class="py-2.5 px-3 font-bold">Nama Barang</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Stok Awal</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Retur</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Hibah</th>
+                  <th class="py-2.5 px-3 font-bold text-right">In</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Out</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Sale</th>
+                  <th class="py-2.5 px-3 font-bold text-right bg-teal-100 text-teal-900">Sisa</th>
+                  <th class="py-2.5 px-3 font-bold text-right bg-slate-200">Fisik (WS)</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Selisih Fisik</th>
+                  <th class="py-2.5 px-3 font-bold text-right bg-purple-100 text-purple-900">Real</th>
+                  <th class="py-2.5 px-3 font-bold text-right bg-purple-200/50 text-purple-900">Selisih Real</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sheet 2: DESK STOK OPNAME -->
+      <div id="sheet2" class="hidden">
+        <div id="compareSection" class="bg-white-glass rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-800">🐾 DESK STOK OPNAME <span class="text-[10px] font-bold text-white bg-teal-600 px-2 py-0.5 rounded-full ml-1 shadow-sm">Banding Selisih</span></h2>
+              <p class="text-xs text-slate-500 mt-1">Unggah <b>LPLPO.xlsx</b> pusat untuk mengetahui apakah sumber selisih (minus/plus) berasal dari Depo RI atau dari tempat lain.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select id="cmpMonth" onchange="onMonthChange()" class="hidden text-xs border border-slate-300 font-bold rounded-md px-2 py-1.5 bg-white shadow-sm"></select>
+              <input type="file" id="file-lplpo" accept=".xlsx, .xls" class="hidden" onchange="handleLplpoFile(event)">
+              <label for="file-lplpo" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-md cursor-pointer flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-arrow-up-from-bracket"></i> Upload LPLPO Pusat
+              </label>
+            </div>
+          </div>
+          <p id="cmpFileLabel" class="text-[11px] text-slate-400">Belum ada file dipilih.</p>
           
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-cubes text-teal-600 mr-1"></i> 1. Stok Awal (SO Lalu)</span>
-              <span id="badge-master" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+          <details id="dupPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 shadow-inner">
+            <summary class="cursor-pointer text-xs font-bold text-amber-800 outline-none">😿 Nama ganda di sheet LPLPO Pusat: <span id="dupCount">0</span> obat</summary>
+            <p id="dupInfo" class="text-[11px] text-slate-600 mt-2 font-medium"></p>
+            <div class="overflow-x-auto max-h-48 overflow-y-auto mt-2 border border-amber-100 rounded-lg bg-white">
+              <table class="w-full text-[11px] text-left">
+                <thead class="bg-amber-100/50 text-amber-900 sticky top-0 font-bold"><tr>
+                  <th class="py-1.5 px-2">Nama Barang</th><th class="py-1.5 px-2">Kode</th><th class="py-1.5 px-2">Baris</th><th class="py-1.5 px-2">Selisih Tiap Baris</th><th class="py-1.5 px-2">Status</th>
+                </tr></thead>
+                <tbody id="dupBody" class="font-medium"></tbody>
+              </table>
             </div>
-            <input type="file" id="file-master" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'master')">
-            <label for="file-master" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-master" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
+          </details>
+
+          <div id="cmpHint" class="text-xs text-amber-800 font-bold bg-amber-100 border border-amber-200 rounded-lg p-3 shadow-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-base"></i> <span>Proses dulu data Depo RI di tab pertama (atau pastikan data sudah dimuat dari Cloud), lalu unggah file LPLPO Pusat di sini.</span>
           </div>
 
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle-down text-emerald-600 mr-1"></i> 2. Masuk (IN)</span>
-              <span id="badge-in" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+          <div id="cmpResult" class="hidden space-y-4">
+            <div id="cmpCards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+            <div class="flex flex-col md:flex-row gap-3 justify-between">
+              <div class="flex flex-1 gap-2">
+                <input type="text" id="cmpSearch" oninput="renderCompare()" placeholder="Cari obat..." class="flex-1 text-xs font-medium border border-slate-300 shadow-inner rounded-md px-3 py-2">
+                <select id="cmpFilter" onchange="renderCompare()" class="text-xs font-bold border border-slate-300 shadow-sm rounded-md px-2 py-2 bg-white">
+                  <option value="issue">Semua yang selisih</option>
+                  <option value="full">Sepenuhnya Depo RI</option>
+                  <option value="part">Sebagian dari Depo RI</option>
+                  <option value="other">Bukan dari Depo RI</option>
+                  <option value="opp">Berlawanan Arah</option>
+                  <option value="riOnly">Hanya di Depo RI (LPLPO = 0)</option>
+                  <option value="all">Semua item</option>
+                </select>
+              </div>
+              <button onclick="exportCompare()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-md flex items-center gap-1.5 justify-center shadow transition">
+                <i class="fa-solid fa-file-excel"></i> Download Excel
+              </button>
             </div>
-            <input type="file" id="file-in" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'in')">
-            <label for="file-in" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-in" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle-up text-amber-600 mr-1"></i> 3. Keluar (OUT)</span>
-              <span id="badge-out" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+            <div class="overflow-x-auto custom-scrollbar max-h-[500px] overflow-y-auto border border-slate-200 rounded-lg bg-white/80">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100/90 backdrop-blur-md text-slate-700 sticky top-0">
+                  <tr>
+                    <th class="py-2.5 px-3 font-bold">Baris</th>
+                    <th class="py-2.5 px-3 font-bold">Kode</th>
+                    <th class="py-2.5 px-3 font-bold">Nama Barang</th>
+                    <th class="py-2.5 px-3 font-bold text-right">Selisih LPLPO</th>
+                    <th class="py-2.5 px-3 font-bold text-right text-teal-800">Selisih Depo RI</th>
+                    <th class="py-2.5 px-3 font-bold text-right text-rose-800">Luar Depo RI</th>
+                    <th class="py-2.5 px-3 font-bold">Kesimpulan</th>
+                  </tr>
+                </thead>
+                <tbody id="cmpBody" class="font-medium"></tbody>
+              </table>
             </div>
-            <input type="file" id="file-out" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'out')">
-            <label for="file-out" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-out" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-rotate-left text-blue-600 mr-1"></i> 4. Retur Resep</span>
-              <span id="badge-ret" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
-            </div>
-            <input type="file" id="file-ret" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'ret')">
-            <label for="file-ret" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-ret" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-hand-holding-medical text-purple-600 mr-1"></i> 5. Obat Hibah</span>
-              <span id="badge-h" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
-            </div>
-            <input type="file" id="file-h" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'h')">
-            <label for="file-h" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-h" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-cart-shopping text-rose-600 mr-1"></i> 6. Penjualan (SALE)</span>
-              <span id="badge-sale" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
-            </div>
-            <input type="file" id="file-sale" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'sale')">
-            <label for="file-sale" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-sale" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-slate-50/50 transition">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-clipboard-check text-teal-600 mr-1"></i> 7. Worksheet (Fisik & Real)</span>
-              <span id="badge-ws" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
-            </div>
-            <input type="file" id="file-ws" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'ws')">
-            <label for="file-ws" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-              <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-            </label>
-            <p id="label-ws" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file dipilih</p>
-          </div>
-
-          <div class="p-3.5 rounded-lg bg-teal-50/50 border border-teal-200 flex flex-col justify-center items-center">
-            <button onclick="executeMultiProcess()" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold text-xs transition duration-150 shadow-sm flex items-center justify-center gap-2">
-              <i class="fa-solid fa-calculator"></i> Hitung LPLPO & Rekonsiliasi
-            </button>
-            <span class="text-[10px] text-teal-700 mt-2 text-center">Pastikan file Stok Awal & Worksheet terisi</span>
-          </div>
-
-        </div>
-      </div>
-
-      <div id="panelSingle" class="hidden">
-        <div id="dropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center bg-slate-50 hover:bg-teal-50/40 hover:border-teal-400 transition cursor-pointer">
-          <input type="file" id="singleFileInput" accept=".xlsx, .xls" class="hidden" onchange="handleSingleFilePackage(event)">
-          <div class="space-y-2">
-            <i class="fa-solid fa-file-excel text-4xl text-teal-600 mb-2"></i>
-            <h3 class="text-sm font-semibold text-slate-700">🐱ྀི ⋆🐾° ᡣ𐭩 Tarik & Lepas File Excel SO Gabungan di Sini</h3>
-            <p class="text-xs text-slate-400">File berisi sheet: SO, IN, O, RET, H, SALE, Worksheet</p>
-            <button type="button" onclick="document.getElementById('singleFileInput').click()" class="mt-3 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm">
-              Pilih File Excel
-            </button>
           </div>
         </div>
       </div>
+    </main>
 
-    </div>
-
-    <div id="statsSection" class="hidden grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Total Macam Item Obat</p>
-        <p id="statTotalItems" class="text-2xl font-bold text-slate-800 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Stok Cocok (Sisa = Fisik)</p>
-        <p id="statMatch" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Selisih Fisik (Sisa ≠ Fisik)</p>
-        <p id="statDiffFisik" class="text-2xl font-bold text-amber-600 mt-1">0</p>
-      </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">Selisih Real (Real ≠ Sisa)</p>
-        <p id="statDiffReal" class="text-2xl font-bold text-rose-600 mt-1">0</p>
-      </div>
-    </div>
-
-    <div id="resultSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex flex-col md:flex-row justify-between items-center gap-3 bg-slate-50/50">
-        <div class="flex items-center gap-3 w-full md:w-auto">
-          <div class="relative w-full md:w-72">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
-            <input type="text" id="searchInput" oninput="filterTable()" placeholder="Cari kode atau nama obat..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
-          </div>
-          <select id="statusFilter" onchange="filterTable()" class="text-xs py-1.5 px-3 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="all">Semua Status</option>
-            <option value="selisih_fisik">Selisih Fisik (Sisa ≠ Fisik)</option>
-            <option value="selisih_real">Selisih Real (Real ≠ Sisa)</option>
-            <option value="cocok">Semua Cocok (= 0)</option>
-          </select>
-        </div>
-
-        <button onclick="exportToIdenticalExcel()" class="w-full md:w-auto px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold flex items-center justify-center gap-2 shadow transition">
-          <i class="fa-solid fa-file-excel text-sm"></i> Download File Excel LPLPO (Dengan Rumus Asli)
-        </button>
-      </div>
-
-      <div class="overflow-x-auto max-h-[560px] custom-scrollbar">
-        <table class="w-full text-left border-collapse text-xs">
-          <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10 shadow-sm border-b border-slate-200">
-            <tr>
-              <th class="py-2.5 px-3 font-semibold">Kode</th>
-              <th class="py-2.5 px-3 font-semibold">Nama Barang</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Stok Awal</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Retur</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Hibah</th>
-              <th class="py-2.5 px-3 font-semibold text-right">In</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Out</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Sale</th>
-              <th class="py-2.5 px-3 font-semibold text-right bg-teal-50 text-teal-800">Sisa (Sistem)</th>
-              <th class="py-2.5 px-3 font-semibold text-right bg-slate-200/70">Fisik (Worksheet)</th>
-              <th class="py-2.5 px-3 font-semibold text-right">Selisih Fisik</th>
-              <th class="py-2.5 px-3 font-semibold text-right bg-purple-50 text-purple-900 font-bold">Real</th>
-              <th class="py-2.5 px-3 font-semibold text-right bg-purple-100 text-purple-900 font-bold">Selisih Real</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100 text-slate-700">
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-
-    </div>
-    <div id="sheet2" class="hidden">
-    <div id="compareSection" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-slate-800">🐾 DESK STOK OPNAME <span class="text-xs font-semibold text-teal-600 ml-1">banding selisih LPLPO vs selisih fisik Depo R.I</span></h2>
-          <p class="text-xs text-slate-500 mt-1">Unggah <b>LPLPO.xlsx</b> (hanya sheet <b>LPLPO</b> yang dibaca) untuk mengetahui apakah plus/minus di kolom SELISIH LPLPO berasal dari Depo RI atau dari depo/gudang lain.</p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <select id="cmpMonth" onchange="onMonthChange()" class="hidden text-xs border border-slate-300 rounded-md px-2 py-1.5 bg-white"></select>
-          <input type="file" id="file-lplpo" accept=".xlsx, .xls" class="hidden" onchange="handleLplpoFile(event)">
-          <label for="file-lplpo" class="px-3 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-md cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih LPLPO.xlsx
-          </label>
-        </div>
-      </div>
-      <p id="cmpFileLabel" class="text-[11px] text-slate-400">Belum ada file LPLPO dipilih.</p>
-      <p class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded p-2">
-        Arah selisih disamakan dengan Excel LPLPO: <b>SELISIH = SO − SISA</b>. Selisih Depo RI = Fisik (Worksheet) − Sisa (Sistem). Positif = stok fisik lebih banyak dari catatan, negatif = lebih sedikit.
-      </p>
-
-      <details id="dupPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50/60 p-3">
-        <summary class="cursor-pointer text-xs font-bold text-amber-800">😿 Nama ganda di sheet LPLPO: <span id="dupCount">0</span> obat (klik untuk melihat letak barisnya)</summary>
-        <p id="dupInfo" class="text-[11px] text-slate-600 mt-2"></p>
-        <div class="overflow-x-auto max-h-72 overflow-y-auto mt-2 border border-amber-100 rounded-lg bg-white">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-amber-50 text-amber-800 sticky top-0"><tr>
-              <th class="py-2 px-3">Nama Barang</th><th class="py-2 px-3">Kode</th>
-              <th class="py-2 px-3">Baris di Excel</th><th class="py-2 px-3">Selisih tiap baris</th><th class="py-2 px-3">Perlakuan</th>
-            </tr></thead>
-            <tbody id="dupBody"></tbody>
-          </table>
-        </div>
-      </details>
-
-      <div id="cmpHint" class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2.5">
-        😺 Proses dulu data Depo RI di lembar pertama (Mode 1 atau Mode 2) dan unggah LPLPO.xlsx. Hasil banding muncul otomatis setelah keduanya siap.
-      </div>
-
-      <div id="cmpResult" class="hidden space-y-4">
-        <div id="cmpCards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
-        <div class="flex flex-col md:flex-row gap-3 justify-between">
-          <div class="flex flex-1 gap-2">
-            <input type="text" id="cmpSearch" oninput="renderCompare()" placeholder="Cari kode atau nama obat..." class="flex-1 text-xs border border-slate-300 rounded-md px-3 py-2">
-            <select id="cmpFilter" onchange="renderCompare()" class="text-xs border border-slate-300 rounded-md px-2 py-2 bg-white">
-              <option value="issue">Semua yang selisih</option>
-              <option value="full">Sepenuhnya Depo RI</option>
-              <option value="part">Sebagian dari Depo RI</option>
-              <option value="other">Bukan dari Depo RI</option>
-              <option value="opp">Depo RI berlawanan / lebih besar</option>
-              <option value="riOnly">Hanya di Depo RI (LPLPO = 0)</option>
-              <option value="all">Semua item</option>
-            </select>
-          </div>
-          <button onclick="exportCompare()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-md flex items-center gap-1.5 justify-center">
-            <i class="fa-solid fa-file-excel"></i> Download Hasil Banding
-          </button>
-        </div>
-        <div class="overflow-x-auto custom-scrollbar max-h-[520px] overflow-y-auto border border-slate-200 rounded-lg">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-600 sticky top-0">
-              <tr>
-                <th class="py-2 px-3">Baris LPLPO</th>
-                <th class="py-2 px-3">Kode</th>
-                <th class="py-2 px-3">Nama Barang</th>
-                <th class="py-2 px-3 text-right">Selisih LPLPO</th>
-                <th class="py-2 px-3 text-right">Selisih Depo RI</th>
-                <th class="py-2 px-3 text-right">Di luar Depo RI</th>
-                <th class="py-2 px-3">Keterangan</th>
-              </tr>
-            </thead>
-            <tbody id="cmpBody"></tbody>
-          </table>
-        </div>
-        <p id="cmpNote" class="text-[11px] text-slate-400"></p>
-      </div>
-    </div>
-
-    </div>
-  </main>
-
-  <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
-    🐾 LPLPO & Stok Opname Depo R.I &copy; 2026 — dibuat dengan mumet dan ditemani banyak kucing 😻🐱🌸˚˖𓍢ִ໋🌷͙֒✧🩷˚⋆
-  </footer>
+    <footer class="py-4 text-center text-[10px] text-slate-500 font-bold tracking-wide">
+      🐾 LPLPO & Stok Opname Depo R.I &copy; 2026 — Dibuat dengan mumet dan ditemani banyak kucing 😻🐱🌸
+    </footer>
+  </div>
 
   <!-- MODAL DETAIL PERHITUNGAN -->
   <div id="calcModal" class="fixed inset-0 bg-slate-900/40 hidden z-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
-    <div class="bg-white rounded-2xl shadow-xl border border-teal-100 w-full max-w-sm overflow-hidden animate-pop">
-      <div class="bg-gradient-to-r from-teal-500 to-emerald-600 p-4 flex justify-between items-center text-white">
-        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-calculator"></i> Rincian Sisa Sistem (Depo RI)</h3>
+    <div class="bg-white rounded-2xl shadow-2xl border border-teal-100 w-full max-w-sm overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-teal-500 to-emerald-600 p-4 flex justify-between items-center text-white shadow-sm">
+        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-calculator"></i> Sisa Sistem Depo RI</h3>
         <button onclick="closeCalcModal()" class="text-white hover:text-slate-200 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <div class="p-5 space-y-3">
-        <p id="modalNama" class="text-sm font-extrabold text-slate-800 border-b border-slate-100 pb-2 mb-3 leading-tight"></p>
+      <div class="p-5 space-y-3 bg-slate-50">
+        <p id="modalNama" class="text-sm font-extrabold text-slate-800 border-b border-slate-200 pb-2 mb-3 leading-tight"></p>
         
-        <div class="flex justify-between items-center text-xs">
-          <span class="text-slate-500 font-medium">Stok Awal (SO Lalu)</span>
-          <span id="modalAwal" class="font-mono font-bold text-slate-700">0</span>
+        <div class="flex justify-between items-center text-xs font-medium">
+          <span class="text-slate-600">Stok Awal (SO Lalu)</span>
+          <span id="modalAwal" class="font-mono font-bold text-slate-800">0</span>
         </div>
-        <div class="flex justify-between items-center text-xs">
-          <span class="text-emerald-600 font-medium"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Masuk (IN)</span>
+        <div class="flex justify-between items-center text-xs font-medium">
+          <span class="text-emerald-700"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Masuk (IN)</span>
           <span id="modalIn" class="font-mono font-bold text-emerald-700">0</span>
         </div>
-        <div class="flex justify-between items-center text-xs">
-          <span class="text-blue-600 font-medium"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Retur</span>
+        <div class="flex justify-between items-center text-xs font-medium">
+          <span class="text-blue-700"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Retur</span>
           <span id="modalRet" class="font-mono font-bold text-blue-700">0</span>
         </div>
-        <div class="flex justify-between items-center text-xs">
-          <span class="text-purple-600 font-medium"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Hibah</span>
+        <div class="flex justify-between items-center text-xs font-medium">
+          <span class="text-purple-700"><i class="fa-solid fa-plus text-[10px] mr-1"></i>Hibah</span>
           <span id="modalH" class="font-mono font-bold text-purple-700">0</span>
         </div>
-        <div class="flex justify-between items-center text-xs">
-          <span class="text-amber-600 font-medium"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Keluar (OUT)</span>
+        <div class="flex justify-between items-center text-xs font-medium">
+          <span class="text-amber-700"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Keluar (OUT)</span>
           <span id="modalOut" class="font-mono font-bold text-amber-700">0</span>
         </div>
-        <div class="flex justify-between items-center text-xs">
-          <span class="text-rose-600 font-medium"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Penjualan (SALE)</span>
+        <div class="flex justify-between items-center text-xs font-medium">
+          <span class="text-rose-700"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Penjualan (SALE)</span>
           <span id="modalSale" class="font-mono font-bold text-rose-700">0</span>
         </div>
         
-        <div class="border-t border-dashed border-slate-300 pt-3 mt-3 flex justify-between items-center">
-          <span class="text-sm font-extrabold text-teal-800">= Sisa (Sistem)</span>
-          <span id="modalSisa" class="text-base font-mono font-black text-teal-700 bg-teal-50 px-3 py-1 rounded-md">0</span>
+        <div class="border-t-2 border-dashed border-teal-200 pt-3 mt-3 flex justify-between items-center">
+          <span class="text-sm font-extrabold text-teal-800">= Sisa Sistem</span>
+          <span id="modalSisa" class="text-base font-mono font-black text-teal-900 bg-teal-100 px-3 py-1 rounded-lg border border-teal-200 shadow-inner">0</span>
         </div>
       </div>
-      <div class="bg-slate-50 p-3 text-center border-t border-slate-100">
-        <p class="text-[10px] text-slate-400">🐾 Terhitung otomatis berdasarkan mutasi SIMRS</p>
+      <div class="bg-white p-3 text-center border-t border-slate-100">
+        <p class="text-[10px] text-slate-400 font-bold">🐾 Berdasarkan mutasi yang Anda unggah</p>
       </div>
     </div>
   </div>
 
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3"></div>
+
+  <!-- Firebase Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAerGs2Tb7rhRJRzbWFN5jUfiL6cDTGgX8",
+      authDomain: "rekap-edelweiss.firebaseapp.com",
+      projectId: "rekap-edelweiss",
+      storageBucket: "rekap-edelweiss.firebasestorage.app",
+      messagingSenderId: "65630112521",
+      appId: "1:65630112521:web:8428e72dd5b789aac761d8"
+    };
+
+    let fbApp, auth, db;
+    let currentUser = null;
+
+    // Toast Notification System
+    window.showToast = function(message, type = 'success') {
+      const t = document.createElement('div');
+      t.className = `${type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 backdrop-blur-md bg-opacity-90 transition-all font-bold text-xs`;
+      t.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'} text-base"></i><span>${message}</span>`;
+      document.getElementById('toast-container').appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+
+    async function initFirebase() {
+      try {
+        fbApp = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+        window.FS = { doc, setDoc, getDoc }; // Export for global use in saving
+        
+        onAuthStateChanged(auth, user => {
+          if (user) {
+            currentUser = user;
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.getElementById('app-content').classList.add('flex');
+            loadFromCloud();
+          } else {
+            currentUser = null;
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('flex');
+          }
+        });
+
+        // Form Login Handler
+        document.getElementById('login-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const email = document.getElementById('login-email').value.trim();
+          const pass = document.getElementById('login-pass').value;
+          const btn = document.getElementById('btn-login');
+          const errBox = document.getElementById('login-error');
+          
+          btn.disabled = true; btn.innerHTML = 'Memproses... 🐾'; errBox.classList.add('hidden');
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            document.getElementById('login-pass').value = '';
+          } catch(err) {
+            errBox.innerText = 'Login gagal: ' + (err.code || 'Email/Password salah');
+            errBox.classList.remove('hidden');
+          } finally {
+            btn.disabled = false; btn.innerHTML = 'Gass in 🐾';
+          }
+        });
+
+        // Logout Handler (Global)
+        window.logout = async () => {
+          if(confirm('Yakin ingin keluar dari akun?')) {
+            await signOut(auth);
+          }
+        };
+
+      } catch (e) {
+        console.error('Firebase Error:', e);
+        showToast('Koneksi database gagal dimuat. Periksa internet.', 'error');
+      }
+    }
+
+    // Fungsi Simpan ke Cloud (hanya data matang hasil kalkulasi agar ringan)
+    window.saveToCloud = async function() {
+      if (!db || !currentUser || !window.FS) return;
+      try {
+        const docRef = window.FS.doc(db, 'lplpo_data', currentUser.uid);
+        const payload = {
+          calculatedLPLPO: window.calculatedLPLPO || [],
+          compareRows: window.compareRows || [],
+          state: {
+            month: document.getElementById('cmpMonth').value || '',
+            dupGroups: window.lplpoState.dupGroups || []
+          },
+          updatedAt: Date.now()
+        };
+        await window.FS.setDoc(docRef, payload);
+        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-check"></i> Tersimpan';
+        document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full shadow-inner';
+        showToast('Data berhasil disimpan ke Cloud ☁️');
+      } catch (e) {
+        console.error(e);
+        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-xmark"></i> Gagal Simpan';
+        document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-1 rounded-full shadow-inner';
+        showToast('Gagal menyimpan data ke Cloud', 'error');
+      }
+    };
+
+    // Fungsi Muat dari Cloud
+    async function loadFromCloud() {
+      if (!db || !currentUser || !window.FS) return;
+      document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat...';
+      try {
+        const docRef = window.FS.doc(db, 'lplpo_data', currentUser.uid);
+        const docSnap = await window.FS.getDoc(docRef);
+        
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          if (data.calculatedLPLPO && data.calculatedLPLPO.length > 0) {
+            window.calculatedLPLPO = data.calculatedLPLPO;
+            window.updateStatsAndRender(data.calculatedLPLPO);
+          }
+          if (data.compareRows && data.compareRows.length > 0) {
+            window.compareRows = data.compareRows;
+            window.lplpoState.dupGroups = data.state.dupGroups || [];
+            
+            // Setup Dropdown Month for visual persistence
+            const sel = document.getElementById('cmpMonth');
+            if(data.state.month) {
+              sel.innerHTML = `<option value="${data.state.month}">${data.state.month}</option>`;
+              sel.value = data.state.month;
+              sel.classList.remove('hidden');
+            }
+            
+            window.renderCompareUI(data.compareRows);
+          }
+          document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-check"></i> Tersimpan (Cloud)';
+          document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full shadow-inner';
+          showToast('Data terakhir berhasil dimuat dari Cloud ☁️');
+        } else {
+          document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud"></i> Cloud Kosong';
+          document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-1 rounded-full shadow-inner';
+        }
+      } catch (e) {
+        console.error(e);
+        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-xmark"></i> Gagal Muat';
+        showToast('Gagal memuat data Cloud', 'error');
+      }
+    }
+
+    initFirebase();
+  </script>
+
+  <!-- ================= LPLPO Core Script ================= -->
   <script>
-    const rawFiles = {
-      master: null, in: null, out: null, ret: null, h: null, sale: null, ws: null
-    };
+    // Menyediakan referensi global agar bisa diakses oleh module script
+    window.rawFiles = { master: null, in: null, out: null, ret: null, h: null, sale: null, ws: null };
+    window.parsedData = { masterList: [], inMap: {}, outMap: {}, retMap: {}, hMap: {}, saleMap: {}, wsFisikMap: {}, wsRealMap: {} };
+    window.calculatedLPLPO = [];
+    window.lplpoState = { rowOffset: 0, dupGroups: [], rows: null, hRow: -1, nameCol: 2, kodeCol: 1, months: [], dupCount: 0, map: null };
+    window.compareRows = [];
 
-    const parsedData = {
-      masterList: [],
-      inMap: {},
-      outMap: {},
-      retMap: {},
-      hMap: {},
-      saleMap: {},
-      wsFisikMap: {},
-      wsRealMap: {}
-    };
-
-    let calculatedLPLPO = [];
-
+    // UI Helpers LPLPO
     function switchMode(mode) {
       if(mode === 'multi') {
         document.getElementById('panelMulti').classList.remove('hidden');
@@ -408,544 +579,6 @@
         document.getElementById('tabBtnMulti').className = "px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2";
       }
     }
-
-    function cleanName(str) {
-      if (!str) return "";
-      return String(str).trim().toUpperCase().replace(/\s+/g, ' ');
-    }
-
-    function handleSingleFileInput(event, type) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        rawFiles[type] = workbook;
-
-        const badge = document.getElementById(`badge-${type}`);
-        badge.className = "text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-medium";
-        badge.innerHTML = '<i class="fa-solid fa-check"></i> Siap';
-
-        const label = document.getElementById(`label-${type}`);
-        label.innerText = file.name;
-        label.className = "text-[11px] text-teal-700 font-medium mt-1.5 truncate";
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function executeMultiProcess() {
-      if (!rawFiles.master && !rawFiles.ws) {
-        alert("Mohon unggah setidaknya File Stok Awal (Master) dan File Worksheet Fisik!");
-        return;
-      }
-
-      parsedData.masterList = [];
-      parsedData.inMap = {};
-      parsedData.outMap = {};
-      parsedData.retMap = {};
-      parsedData.hMap = {};
-      parsedData.saleMap = {};
-      parsedData.wsFisikMap = {};
-      parsedData.wsRealMap = {};
-
-      if (rawFiles.master) {
-        const ws = rawFiles.master.Sheets[rawFiles.master.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-        let hIdx = 0;
-        for (let i = 0; i < Math.min(rows.length, 10); i++) {
-          const r = rows[i] || [];
-          if (r.some(c => String(c).toLowerCase().includes('kode') || String(c).toLowerCase().includes('nama'))) {
-            hIdx = i;
-            break;
-          }
-        }
-        for (let i = hIdx + 1; i < rows.length; i++) {
-          const r = rows[i];
-          if (!r || !r[1]) continue;
-          parsedData.masterList.push({
-            kode: r[0] || '',
-            nama: String(r[1]).trim(),
-            cleanNama: cleanName(r[1]),
-            stokAwal: parseFloat(r[2]) || 0
-          });
-        }
-      }
-
-      if (rawFiles.in) {
-        accumulateQuantity(rawFiles.in, parsedData.inMap, ['nama barang', 'nama obat', 'nama produk'], ['jumlah', 'qty']);
-      }
-
-      if (rawFiles.out) {
-        accumulateQuantity(rawFiles.out, parsedData.outMap, ['nama barang', 'nama obat', 'nama produk'], ['jumlah', 'qty']);
-      }
-
-      if (rawFiles.ret) {
-        accumulateQuantity(rawFiles.ret, parsedData.retMap, ['nama obat', 'nama barang'], ['jumlah retur']);
-      }
-
-      if (rawFiles.h) {
-        accumulateQuantity(rawFiles.h, parsedData.hMap, ['nama obat', 'nama barang'], ['jumlah retur', 'jumlah']);
-      }
-
-      if (rawFiles.sale) {
-        accumulateQuantity(rawFiles.sale, parsedData.saleMap, ['nama produk', 'nama obat', 'nama barang'], ['qty', 'jumlah']);
-      }
-
-      if (rawFiles.ws) {
-        accumulateWorksheet(rawFiles.ws, parsedData.wsFisikMap, parsedData.wsRealMap);
-      }
-
-      generateCalculations();
-    }
-
-    function accumulateQuantity(wb, targetMap, nameKeys, qtyKeys) {
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      
-      let nameCol = -1;
-      let qtyCol = -1;
-      let startRow = 0;
-
-      for (let i = 0; i < Math.min(rows.length, 10); i++) {
-        const row = rows[i] || [];
-        const nonEmpty = row.filter(cell => cell !== undefined && cell !== null && String(cell).trim() !== '');
-        if (nonEmpty.length < 2) continue;
-
-        for (let j = 0; j < row.length; j++) {
-          const val = String(row[j] || '').trim().toLowerCase();
-          
-          if (nameCol === -1 && nameKeys.some(k => val === k || (val.includes(k) && val.length < 35))) {
-            nameCol = j;
-            startRow = i + 1;
-          }
-          
-          if (qtyCol === -1 && qtyKeys.some(k => val === k)) {
-            qtyCol = j;
-            startRow = i + 1;
-          }
-        }
-        if (nameCol !== -1 && qtyCol !== -1) break;
-      }
-
-      if (nameCol === -1) nameCol = 1;
-      if (qtyCol === -1) qtyCol = 2;
-
-      for (let i = startRow; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row) continue;
-        const n = cleanName(row[nameCol]);
-        const q = parseFloat(row[qtyCol]) || 0;
-        if (n && !isNaN(q)) {
-          targetMap[n] = (targetMap[n] || 0) + q;
-        }
-      }
-    }
-
-    function accumulateWorksheet(wb, fisikMap, realMap) {
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      
-      let nameCol = -1;
-      let fisikCol = -1;
-      let realCol = -1;
-      let startRow = 0;
-
-      for (let i = 0; i < Math.min(rows.length, 10); i++) {
-        const r = rows[i] || [];
-        for (let j = 0; j < r.length; j++) {
-          const v = String(r[j] || '').trim().toLowerCase();
-          if (nameCol === -1 && (v === 'nama barang' || v === 'nama obat' || v.includes('nama barang'))) {
-            nameCol = j;
-            startRow = i + 1;
-          }
-          if (fisikCol === -1 && (v === 'fisik' || v.includes('fisik')) && !v.includes('selisih')) {
-            fisikCol = j;
-            startRow = i + 1;
-          }
-          if (realCol === -1 && (v === 'real' || v.includes('real')) && !v.includes('selisih')) {
-            realCol = j;
-            startRow = i + 1;
-          }
-        }
-        if (nameCol !== -1 && fisikCol !== -1 && realCol !== -1) break;
-      }
-
-      if (nameCol === -1) nameCol = 3;   // Kolom D
-      if (fisikCol === -1) fisikCol = 9;  // Kolom J (FISIK)
-      if (realCol === -1) realCol = 12;   // Kolom M (REAL)
-
-      for (let i = startRow; i < rows.length; i++) {
-        const row = rows[i];
-        if (!row) continue;
-        const n = cleanName(row[nameCol]);
-        if (!n) continue;
-
-        const qFisik = parseFloat(row[fisikCol]);
-        if (!isNaN(qFisik)) {
-          fisikMap[n] = (fisikMap[n] || 0) + qFisik;
-        }
-
-        const qReal = parseFloat(row[realCol]);
-        if (!isNaN(qReal)) {
-          realMap[n] = (realMap[n] || 0) + qReal;
-        }
-      }
-    }
-
-    function handleSingleFilePackage(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const data = new Uint8Array(e.target.result);
-        const wb = XLSX.read(data, { type: 'array' });
-        
-        wb.SheetNames.forEach(sheetName => {
-          const sUpper = sheetName.toUpperCase();
-          const singleSheetWb = { SheetNames: [sheetName], Sheets: { [sheetName]: wb.Sheets[sheetName] } };
-          
-          if (sUpper.includes('SO') && !sUpper.includes('LPLPO')) rawFiles.master = singleSheetWb;
-          else if (sUpper.includes('MASTER') || sUpper.includes('STOK')) rawFiles.master = singleSheetWb;
-          else if (sUpper === 'IN') rawFiles.in = singleSheetWb;
-          else if (sUpper === 'O' || sUpper === 'OUT') rawFiles.out = singleSheetWb;
-          else if (sUpper === 'RET') rawFiles.ret = singleSheetWb;
-          else if (sUpper === 'H') rawFiles.h = singleSheetWb;
-          else if (sUpper === 'SALE') rawFiles.sale = singleSheetWb;
-          else if (sUpper.includes('WORKSHEET')) rawFiles.ws = singleSheetWb;
-        });
-
-        executeMultiProcess();
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    function generateCalculations() {
-      calculatedLPLPO = [];
-
-      let totalCocok = 0;
-      let totalDiffFisik = 0;
-      let totalDiffReal = 0;
-
-      parsedData.masterList.forEach(item => {
-        const key = item.cleanNama;
-        const awal = item.stokAwal;
-        const ret = parsedData.retMap[key] || 0;
-        const h = parsedData.hMap[key] || 0;
-        const masuk = parsedData.inMap[key] || 0;
-        const out = parsedData.outMap[key] || 0;
-        const sale = parsedData.saleMap[key] || 0;
-        
-        const worksheet = parsedData.wsFisikMap[key] || 0;
-        const real = parsedData.wsRealMap[key] !== undefined ? parsedData.wsRealMap[key] : 0;
-
-        const sisa = awal + ret + h + masuk - out - sale;
-        const selisihFisik = sisa - worksheet;
-        const selisihReal = real - sisa;
-
-        if (selisihFisik === 0) totalCocok++;
-        else totalDiffFisik++;
-
-        if (selisihReal !== 0) totalDiffReal++;
-
-        calculatedLPLPO.push({
-          kode: item.kode,
-          nama: item.nama,
-          awal: awal,
-          ret: ret,
-          h: h,
-          in: masuk,
-          out: out,
-          sale: sale,
-          sisa: sisa,
-          worksheet: worksheet,
-          selisihFisik: selisihFisik,
-          real: real,
-          selisihReal: selisihReal
-        });
-      });
-
-      document.getElementById('statTotalItems').innerText = calculatedLPLPO.length;
-      document.getElementById('statMatch').innerText = totalCocok;
-      document.getElementById('statDiffFisik').innerText = totalDiffFisik;
-      document.getElementById('statDiffReal').innerText = totalDiffReal;
-
-      document.getElementById('statsSection').classList.remove('hidden');
-      document.getElementById('resultSection').classList.remove('hidden');
-
-      renderTable(calculatedLPLPO);
-      runComparison();
-    }
-
-    function renderTable(data) {
-      const tbody = document.getElementById('tableBody');
-      tbody.innerHTML = '';
-
-      data.forEach(item => {
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
-
-        let badgeFisik = "text-emerald-700 bg-emerald-50";
-        if (item.selisihFisik > 0) badgeFisik = "text-rose-700 bg-rose-50 font-bold";
-        else if (item.selisihFisik < 0) badgeFisik = "text-blue-700 bg-blue-50 font-bold";
-
-        let badgeReal = "text-emerald-700 bg-emerald-50";
-        if (item.selisihReal > 0) badgeReal = "text-blue-700 bg-blue-50 font-bold";
-        else if (item.selisihReal < 0) badgeReal = "text-rose-700 bg-rose-50 font-bold";
-
-        tr.innerHTML = `
-          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${item.kode}</td>
-          <td class="py-2 px-3 font-medium text-slate-800">${item.nama}</td>
-          <td class="py-2 px-3 text-right font-mono">${item.awal}</td>
-          <td class="py-2 px-3 text-right font-mono text-blue-600">${item.ret > 0 ? item.ret : '-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-purple-600">${item.h > 0 ? item.h : '-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-emerald-600">${item.in > 0 ? item.in : '-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-amber-600">${item.out > 0 ? item.out : '-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-rose-600">${item.sale > 0 ? item.sale : '-'}</td>
-          <td class="py-2 px-3 text-right font-mono font-semibold bg-teal-50/60 text-teal-900">${item.sisa}</td>
-          <td class="py-2 px-3 text-right font-mono font-semibold bg-slate-100 text-slate-900">${item.worksheet}</td>
-          <td class="py-2 px-3 text-right font-mono ${badgeFisik}">${item.selisihFisik}</td>
-          <td class="py-2 px-3 text-right font-mono font-semibold bg-purple-50/70 text-purple-900">${item.real}</td>
-          <td class="py-2 px-3 text-right font-mono ${badgeReal}">${item.selisihReal}</td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function filterTable() {
-      const query = document.getElementById('searchInput').value.toLowerCase();
-      const status = document.getElementById('statusFilter').value;
-
-      const filtered = calculatedLPLPO.filter(item => {
-        const matchesQuery = item.kode.toLowerCase().includes(query) || item.nama.toLowerCase().includes(query);
-        let matchesStatus = true;
-        if (status === 'selisih_fisik') matchesStatus = (item.selisihFisik !== 0);
-        if (status === 'selisih_real') matchesStatus = (item.selisihReal !== 0);
-        if (status === 'cocok') matchesStatus = (item.selisihFisik === 0 && item.selisihReal === 0);
-        return matchesQuery && matchesStatus;
-      });
-
-      renderTable(filtered);
-    }
-
-    // KONVERSI INDEKS KE HURUF KOLOM EXCEL
-    function colIndexToLetter(idx) {
-      let temp, letter = '';
-      let col = idx + 1;
-      while (col > 0) {
-        temp = (col - 1) % 26;
-        letter = String.fromCharCode(65 + temp) + letter;
-        col = Math.floor((col - temp) / 26);
-      }
-      return letter;
-    }
-
-    // DETEKSI HURUF KOLOM SUMBER TRANSAKSI SECARA DINAMIS & KETAT
-    function detectSourceColLetters(wb, nameKeys, qtyKeys, defaultNameCol, defaultQtyCol) {
-      if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) {
-        return { nameCol: colIndexToLetter(defaultNameCol), qtyCol: colIndexToLetter(defaultQtyCol) };
-      }
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      let nIdx = -1, qIdx = -1;
-
-      for (let i = 0; i < Math.min(rows.length, 10); i++) {
-        const row = rows[i] || [];
-        // Pastikan baris memiliki minimal 2 kolom terisi agar baris judul laporan diabaikan
-        const nonEmpty = row.filter(cell => cell !== undefined && cell !== null && String(cell).trim() !== '');
-        if (nonEmpty.length < 2) continue;
-
-        for (let j = 0; j < row.length; j++) {
-          const val = String(row[j] || '').trim().toLowerCase();
-          if (!val) continue;
-
-          // Deteksi kolom nama barang/obat
-          if (nIdx === -1 && nameKeys.some(k => val === k || (val.includes(k) && val.length < 35))) {
-            nIdx = j;
-          }
-
-          // Deteksi kolom kuantitas secara persis (tidak mengambil No urut atau harga)
-          if (qIdx === -1 && qtyKeys.some(k => val === k)) {
-            qIdx = j;
-          }
-        }
-        if (nIdx !== -1 && qIdx !== -1) break;
-      }
-
-      return {
-        nameCol: colIndexToLetter(nIdx !== -1 ? nIdx : defaultNameCol),
-        qtyCol: colIndexToLetter(qIdx !== -1 ? qIdx : defaultQtyCol)
-      };
-    }
-
-    // DETEKSI HURUF KOLOM DARI WORKSHEET (FISIK & REAL)
-    function detectWorksheetColLetters(wb) {
-      if (!wb || !wb.SheetNames || wb.SheetNames.length === 0) {
-        return { nameCol: 'D', fisikCol: 'J', realCol: 'M' };
-      }
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-      let nIdx = -1, fIdx = -1, rIdx = -1;
-
-      for (let i = 0; i < Math.min(rows.length, 10); i++) {
-        const row = rows[i] || [];
-        for (let j = 0; j < row.length; j++) {
-          const val = String(row[j] || '').trim().toLowerCase();
-          if (nIdx === -1 && (val === 'nama barang' || val.includes('nama barang') || val === 'nama obat')) {
-            nIdx = j;
-          }
-          if (fIdx === -1 && (val === 'fisik' || val.includes('fisik') || val === 'akhir') && !val.includes('selisih')) {
-            fIdx = j;
-          }
-          if (rIdx === -1 && (val === 'real' || val.includes('real')) && !val.includes('selisih')) {
-            rIdx = j;
-          }
-        }
-      }
-
-      return {
-        nameCol: colIndexToLetter(nIdx !== -1 ? nIdx : 3),   // Kolom D
-        fisikCol: colIndexToLetter(fIdx !== -1 ? fIdx : 9),  // Kolom J
-        realCol: colIndexToLetter(rIdx !== -1 ? rIdx : 12)   // Kolom M
-      };
-    }
-
-    // EKSPOR EXCEL DENGAN RUMUS OTOMATIS & DINAMIS
-    function exportToIdenticalExcel() {
-      if (calculatedLPLPO.length === 0) {
-        alert("Tidak ada data untuk diekspor!");
-        return;
-      }
-
-      const outWb = XLSX.utils.book_new();
-
-      // Deteksi kolom presisi untuk masing-masing berkas
-      const retCols = detectSourceColLetters(rawFiles.ret, ['nama obat', 'nama barang'], ['jumlah retur', 'jumlah', 'qty'], 5, 7);
-      const hCols = detectSourceColLetters(rawFiles.h, ['nama obat', 'nama barang'], ['jumlah retur', 'jumlah'], 1, 2);
-      const inCols = detectSourceColLetters(rawFiles.in, ['nama barang', 'nama obat', 'nama produk'], ['jumlah', 'qty'], 1, 2);
-      const outCols = detectSourceColLetters(rawFiles.out, ['nama barang', 'nama obat', 'nama produk'], ['jumlah', 'qty'], 1, 2);
-      const saleCols = detectSourceColLetters(rawFiles.sale, ['nama produk', 'nama obat', 'nama barang'], ['qty', 'jumlah'], 1, 2);
-      const wsCols = detectWorksheetColLetters(rawFiles.ws);
-
-      const lplpoHeaders = [
-        'Kode', 'Nama Barang', 'Depo RI', 
-        'RET', 'H', 'IN', 'OUT', 'SALE', 
-        'SISA', 'WORKSHEET', 'SELISIH', 'REAL', 'SELISIH REAL'
-      ];
-      const lplpoRows = [lplpoHeaders];
-
-      for (let i = 0; i < calculatedLPLPO.length; i++) {
-        const item = calculatedLPLPO[i];
-        const r = i + 2;
-
-        lplpoRows.push([
-          item.kode,
-          item.nama,
-          item.awal,
-          // Formula Retur yang tepat mengarah ke kolom Jumlah Retur (Kolom H pada file SIMRS)
-          { t: 'n', f: `IFERROR(SUMIF(RET!$${retCols.nameCol}:$${retCols.nameCol}, $B${r}, RET!$${retCols.qtyCol}:$${retCols.qtyCol}), 0)`, v: item.ret },
-          { t: 'n', f: `IFERROR(SUMIF(H!$${hCols.nameCol}:$${hCols.nameCol}, $B${r}, H!$${hCols.qtyCol}:$${hCols.qtyCol}), 0)`, v: item.h },
-          { t: 'n', f: `IFERROR(SUMIF(IN!$${inCols.nameCol}:$${inCols.nameCol}, $B${r}, IN!$${inCols.qtyCol}:$${inCols.qtyCol}), 0)`, v: item.in },
-          { t: 'n', f: `IFERROR(SUMIF(O!$${outCols.nameCol}:$${outCols.nameCol}, $B${r}, O!$${outCols.qtyCol}:$${outCols.qtyCol}), 0)`, v: item.out },
-          { t: 'n', f: `IFERROR(SUMIF(SALE!$${saleCols.nameCol}:$${saleCols.nameCol}, $B${r}, SALE!$${saleCols.qtyCol}:$${saleCols.qtyCol}), 0)`, v: item.sale },
-          { t: 'n', f: `C${r}+D${r}+E${r}+F${r}-G${r}-H${r}`, v: item.sisa },
-          { t: 'n', f: `IFERROR(SUMIF(worksheet!$${wsCols.nameCol}:$${wsCols.nameCol}, $B${r}, worksheet!$${wsCols.fisikCol}:$${wsCols.fisikCol}), 0)`, v: item.worksheet },
-          { t: 'n', f: `I${r}-J${r}`, v: item.selisihFisik },
-          { t: 'n', f: `IFERROR(SUMIF(worksheet!$${wsCols.nameCol}:$${wsCols.nameCol}, $B${r}, worksheet!$${wsCols.realCol}:$${wsCols.realCol}), 0)`, v: item.real },
-          { t: 'n', f: `L${r}-I${r}`, v: item.selisihReal }
-        ]);
-      }
-
-      const wsLPLPO = XLSX.utils.aoa_to_sheet(lplpoRows);
-      XLSX.utils.book_append_sheet(outWb, wsLPLPO, 'LPLPO RI');
-
-      appendSheetOrEmpty(outWb, rawFiles.ws, 'worksheet');
-      appendSheetOrEmpty(outWb, rawFiles.master, 'SO LALU');
-      appendSheetOrEmpty(outWb, rawFiles.in, 'IN');
-      appendSheetOrEmpty(outWb, rawFiles.h, 'H');
-      appendSheetOrEmpty(outWb, rawFiles.ret, 'RET');
-      appendSheetOrEmpty(outWb, rawFiles.out, 'O');
-      appendSheetOrEmpty(outWb, rawFiles.sale, 'SALE');
-
-      XLSX.writeFile(outWb, "LPLPO_Depo_Rawat_Inap_GENERATED.xlsx");
-    }
-
-    function appendSheetOrEmpty(targetWb, sourceWb, sheetTitle) {
-      if (sourceWb && sourceWb.SheetNames.length > 0) {
-        const sName = sourceWb.SheetNames[0];
-        const sSheet = sourceWb.Sheets[sName];
-        XLSX.utils.book_append_sheet(targetWb, sSheet, sheetTitle);
-      } else {
-        const dummySheet = XLSX.utils.aoa_to_sheet([['Data Kosong']]);
-        XLSX.utils.book_append_sheet(targetWb, dummySheet, sheetTitle);
-      }
-    }
-
-
-    // ===== FITUR BANDING LPLPO (sheet "LPLPO") VS SELISIH FISIK DEPO RI =====
-    const MONTHS = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
-    const lplpoState = { rowOffset: 0, dupGroups: [], rows: null, hRow: -1, nameCol: 2, kodeCol: 1, months: [], dupCount: 0, map: null };
-    let compareRows = [];
-
-    const CAT = {
-      full:   { label: 'Sepenuhnya Depo RI',            cls: 'bg-emerald-50 text-emerald-700', card: 'border-emerald-200' },
-      part:   { label: 'Sebagian dari Depo RI',          cls: 'bg-amber-50 text-amber-700',     card: 'border-amber-200' },
-      other:  { label: 'Bukan dari Depo RI',             cls: 'bg-rose-50 text-rose-700',       card: 'border-rose-200' },
-      opp:    { label: 'Depo RI berlawanan / lebih besar', cls: 'bg-purple-50 text-purple-700', card: 'border-purple-200' },
-      riOnly: { label: 'Hanya di Depo RI (LPLPO = 0)',   cls: 'bg-blue-50 text-blue-700',       card: 'border-blue-200' }
-    };
-
-    function handleLplpoFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-        const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase() === 'LPLPO');
-        if (!sheetName) {
-          alert('Sheet bernama "LPLPO" tidak ditemukan di file ini.');
-          return;
-        }
-        lplpoState.rowOffset = XLSX.utils.decode_range(wb.Sheets[sheetName]['!ref']).s.r;
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
-
-        let hRow = -1, nameCol = -1;
-        for (let i = 0; i < Math.min(rows.length, 30) && hRow === -1; i++) {
-          const r = rows[i] || [];
-          for (let j = 0; j < r.length; j++) {
-            const v = cleanName(r[j]);
-            if (v === 'NAMA OBAT' || v === 'NAMA BARANG') { hRow = i; nameCol = j; break; }
-          }
-        }
-        if (hRow === -1) { alert('Header "NAMA OBAT" tidak ditemukan di sheet LPLPO.'); return; }
-
-        let kodeCol = nameCol - 1;
-        (rows[hRow] || []).forEach((c, j) => { if (cleanName(c) === 'KODE') kodeCol = j; });
-
-        const months = [];
-        (rows[hRow] || []).forEach((c, j) => {
-          const v = cleanName(c);
-          if (MONTHS.includes(v)) months.push({ name: v, col: j });
-        });
-        if (months.length === 0) { alert('Kolom bulan (JANUARI, FEBRUARI, ...) tidak ditemukan.'); return; }
-
-        Object.assign(lplpoState, { rows, hRow, nameCol, kodeCol, months });
-
-        const sel = document.getElementById('cmpMonth');
-        sel.innerHTML = months.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-        sel.value = months.some(m => m.name === 'OKTOBER') ? 'OKTOBER' : months[months.length - 1].name;
-        sel.classList.remove('hidden');
-
-        const label = document.getElementById('cmpFileLabel');
-        label.innerText = `${file.name} — sheet "${sheetName}" terbaca`;
-        label.className = 'text-[11px] text-teal-700 font-medium';
-        onMonthChange();
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
     function switchSheet(n) {
       document.getElementById('sheet1').classList.toggle('hidden', n !== 1);
       document.getElementById('sheet2').classList.toggle('hidden', n !== 2);
@@ -953,174 +586,178 @@
       document.getElementById('tabSheet2').className = 'sheet-tab' + (n === 2 ? ' sheet-tab-on' : '');
     }
 
-    function onMonthChange() {
-      const monthName = document.getElementById('cmpMonth').value;
-      const m = lplpoState.months.find(x => x.name === monthName);
-      if (!m) return;
-      const subRow = lplpoState.rows[lplpoState.hRow + 1] || [];
-      let selCol = -1;
-      for (let j = m.col; j < subRow.length; j++) {
-        if (cleanName(subRow[j]) === 'SELISIH') { selCol = j; break; }
-      }
-      if (selCol === -1) { alert(`Kolom SELISIH untuk bulan ${monthName} tidak ditemukan.`); return; }
+    function cleanName(str) { return str ? String(str).trim().toUpperCase().replace(/\s+/g, ' ') : ""; }
 
-      const groups = {};
-      let order = 0;
-      for (let i = lplpoState.hRow + 1; i < lplpoState.rows.length; i++) {
-        const r = lplpoState.rows[i];
-        if (!r) continue;
-        const nm = r[lplpoState.nameCol];
-        if (typeof nm !== 'string' || !nm.trim() || !isNaN(Number(nm))) continue;
-        const key = cleanName(nm), rawKey = nm.trim().toUpperCase();
-        const v = parseFloat(r[selCol]);
-        const sel = isNaN(v) ? 0 : v;
-        const kode = r[lplpoState.kodeCol] || '';
-        if (!groups[key]) groups[key] = { kode, nama: nm.trim(), order: order++, rows: [], raws: {} };
-        groups[key].rows.push({ row: i + 1 + lplpoState.rowOffset, kode, sel });
-        if (!(rawKey in groups[key].raws)) groups[key].raws[rawKey] = sel;
-      }
-      const map = {}, dupGroups = [];
-      Object.keys(groups).forEach(key => {
-        const g = groups[key];
-        const sel = Object.values(g.raws).reduce((x, y) => x + y, 0);
-        map[key] = { kode: g.kode, nama: g.nama, sel, order: g.order, rows: g.rows.map(x => x.row) };
-        if (g.rows.length > 1) dupGroups.push({ ...g, sel, same: Object.keys(g.raws).length === 1 });
-      });
-      lplpoState.map = map;
-      lplpoState.dupGroups = dupGroups;
-      renderDup();
-      runComparison();
+    // File Handlers
+    function handleSingleFileInput(event, type) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        window.rawFiles[type] = XLSX.read(data, { type: 'array' });
+        const badge = document.getElementById(`badge-${type}`);
+        badge.className = "text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold shadow-inner";
+        badge.innerHTML = '<i class="fa-solid fa-check"></i> Siap';
+        document.getElementById(`label-${type}`).innerText = file.name;
+        document.getElementById(`label-${type}`).className = "text-[11px] text-teal-700 font-bold mt-1.5 truncate";
+      };
+      reader.readAsArrayBuffer(file);
     }
-
-    function renderDup() {
-      const d = lplpoState.dupGroups;
-      document.getElementById('dupPanel').classList.toggle('hidden', d.length === 0);
-      document.getElementById('dupCount').innerText = d.length;
-      const nSama = d.filter(g => g.same).length;
-      document.getElementById('dupInfo').innerText =
-        `${nSama} obat tertulis persis sama (nilainya dihitung 1x, seperti VLOOKUP Excel) dan ${d.length - nSama} obat hanya beda spasi ganda pada nama (dianggap dua catatan SO berbeda, selisihnya dijumlahkan).`;
-      document.getElementById('dupBody').innerHTML = d.map(g => `
-        <tr class="border-b border-amber-50">
-          <td class="py-1.5 px-3 font-medium text-slate-800">${g.nama}</td>
-          <td class="py-1.5 px-3 font-mono text-[11px] text-slate-500">${g.kode}</td>
-          <td class="py-1.5 px-3 font-mono">${g.rows.map(x => x.row).join(', ')}</td>
-          <td class="py-1.5 px-3 font-mono">${g.rows.map(x => x.sel).join(' | ')}</td>
-          <td class="py-1.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${g.same ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'}">${g.same ? 'Dihitung 1x' : 'Dijumlahkan'}</span></td>
-        </tr>`).join('');
-    }
-
-    function classify(L, ri) {
-      if (L !== 0 && ri === 0) return 'other';
-      if (L === 0 && ri !== 0) return 'riOnly';
-      if (L === 0 && ri === 0) return 'ok';
-      if (L === ri) return 'full';
-      if (Math.sign(L) === Math.sign(ri) && Math.abs(ri) < Math.abs(L)) return 'part';
-      return 'opp';
-    }
-
-    function runComparison() {
-      const ready = lplpoState.map && calculatedLPLPO.length > 0;
-      document.getElementById('cmpHint').classList.toggle('hidden', !!ready);
-      document.getElementById('cmpResult').classList.toggle('hidden', !ready);
-      if (!ready) return;
-
-      const riMap = {};
-      calculatedLPLPO.forEach((it, idx) => {
-        const key = cleanName(it.nama);
-        if (!(key in riMap)) riMap[key] = { kode: it.kode, nama: it.nama, ri: -it.selisihFisik, idx };
-      });
-
-      const keys = new Set([...Object.keys(lplpoState.map), ...Object.keys(riMap)]);
-      compareRows = [];
-      keys.forEach(key => {
-        const a = lplpoState.map[key], b = riMap[key];
-        const L = a ? a.sel : 0;
-        const ri = b ? b.ri : 0;
-        compareRows.push({
-          kode: (a && a.kode) || (b && b.kode) || '',
-          nama: (a && a.nama) || (b && b.nama),
-          L, ri, luar: L - ri, cat: classify(L, ri),
-          rows: a ? a.rows : [],
-          order: a ? a.order : 1e6 + b.idx,   
-          inRI: !!b
+    
+    function handleSingleFilePackage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        wb.SheetNames.forEach(sheetName => {
+          const sUpper = sheetName.toUpperCase();
+          const singleWb = { SheetNames: [sheetName], Sheets: { [sheetName]: wb.Sheets[sheetName] } };
+          if (sUpper.includes('SO') && !sUpper.includes('LPLPO')) window.rawFiles.master = singleWb;
+          else if (sUpper.includes('MASTER') || sUpper.includes('STOK')) window.rawFiles.master = singleWb;
+          else if (sUpper === 'IN') window.rawFiles.in = singleWb;
+          else if (sUpper === 'O' || sUpper === 'OUT') window.rawFiles.out = singleWb;
+          else if (sUpper === 'RET') window.rawFiles.ret = singleWb;
+          else if (sUpper === 'H') window.rawFiles.h = singleWb;
+          else if (sUpper === 'SALE') window.rawFiles.sale = singleWb;
+          else if (sUpper.includes('WORKSHEET')) window.rawFiles.ws = singleWb;
         });
-      });
-      compareRows.sort((x, y) => x.order - y.order);
-
-      const counts = { full: 0, part: 0, other: 0, opp: 0, riOnly: 0 };
-      compareRows.forEach(r => { if (counts[r.cat] !== undefined) counts[r.cat]++; });
-      const totalL = compareRows.filter(r => r.L !== 0).length;
-
-      document.getElementById('cmpCards').innerHTML =
-        `<div class="p-3 rounded-lg border border-slate-200 bg-teal-50"><p class="text-[11px] text-slate-500">🐱 Item selisih di LPLPO (≠ 0)</p><p class="text-xl font-extrabold text-teal-900">${totalL}</p></div>` +
-        Object.keys(CAT).map(k => `
-          <button onclick="document.getElementById('cmpFilter').value='${k}';renderCompare()" class="text-left p-3 rounded-lg border ${CAT[k].card} ${CAT[k].cls} hover:shadow-md transition">
-            <p class="text-[11px]">${CAT[k].label}</p><p class="text-xl font-extrabold">${counts[k]}</p>
-          </button>`).join('');
-
-      const notInRI = compareRows.filter(r => r.L !== 0 && !r.inRI).length;
-      document.getElementById('cmpNote').innerText =
-        `Urutan obat mengikuti sheet LPLPO (obat yang hanya ada di Depo RI diletakkan paling bawah). ` +
-        `${notInRI} item selisih di LPLPO tidak ada di daftar Depo RI, otomatis masuk "Bukan dari Depo RI". 🐾`;
-      renderCompare();
+        executeMultiProcess();
+      };
+      reader.readAsArrayBuffer(file);
     }
 
-    function renderCompare() {
-      const q = document.getElementById('cmpSearch').value.toLowerCase();
-      const f = document.getElementById('cmpFilter').value;
-      const fmt = n => (n > 0 ? '+' + n : String(n));
-      
-      const data = compareRows.filter(r => {
-        if (f === 'all') { /* semua */ }
-        else if (f === 'issue') { if (r.cat === 'ok') return false; }
-        else if (r.cat !== f) return false;
-        return !q || String(r.kode).toLowerCase().includes(q) || r.nama.toLowerCase().includes(q);
-      });
-      
-      document.getElementById('cmpBody').innerHTML = data.map(r => {
-        const c = CAT[r.cat];
-        // Membuat string nama aman untuk dipanggil dalam fungsi javascript showCalculation
-        const safeName = r.nama.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-
-        return `<tr class="border-b border-slate-100 hover:bg-teal-50/60">
-          <td class="py-1.5 px-3 font-mono text-[11px] text-slate-500">${r.rows.length ? r.rows.join(', ') : '-'}${r.rows.length > 1 ? ' 😿' : ''}</td>
-          <td class="py-1.5 px-3 font-mono text-[11px] text-slate-500">${r.kode}</td>
-          <td class="py-1.5 px-3 font-medium text-slate-800 flex items-center">
-            ${r.nama} 
-            <button onclick="showCalculation('${safeName}')" class="ml-1.5 cat-bounce inline-flex cursor-pointer text-base bg-slate-100 hover:bg-teal-100 rounded-full w-6 h-6 items-center justify-center transition shadow-sm" title="Klik untuk lihat perhitungan sisa sistem">🐾</button>
-          </td>
-          <td class="py-1.5 px-3 text-right font-mono font-semibold">${fmt(r.L)}</td>
-          <td class="py-1.5 px-3 text-right font-mono text-teal-700 font-semibold">${fmt(r.ri)}</td>
-          <td class="py-1.5 px-3 text-right font-mono text-rose-700 font-semibold">${fmt(r.luar)}</td>
-          <td class="py-1.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${c ? c.cls : 'bg-slate-100 text-slate-500'}">${c ? c.label : 'Cocok'}</span></td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">😺 Tidak ada data</td></tr>';
-    }
-
-    function exportCompare() {
-      if (!compareRows.length) return;
-      const month = document.getElementById('cmpMonth').value;
-      const rows = [['Baris LPLPO', 'Kode', 'Nama Barang', `Selisih LPLPO ${month}`, 'Selisih Depo RI (Fisik-Sisa)', 'Di luar Depo RI', 'Keterangan']];
-      compareRows.filter(r => r.cat !== 'ok').forEach(r => {
-        rows.push([r.rows.join(', '), r.kode, r.nama, r.L, r.ri, r.luar, CAT[r.cat].label]);
-      });
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'DESK STOK OPNAME');
-      const dup = [['Nama Barang', 'Kode', 'Baris di Excel', 'Selisih tiap baris', 'Perlakuan']];
-      lplpoState.dupGroups.forEach(g => dup.push([g.nama, g.kode, g.rows.map(x => x.row).join(', '), g.rows.map(x => x.sel).join(' | '), g.same ? 'Dihitung 1x' : 'Dijumlahkan']));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dup), 'Nama Ganda LPLPO');
-      XLSX.writeFile(wb, `DESK_STOK_OPNAME_${month}.xlsx`);
-    }
-
-    // FUNGSI UNTUK MENAMPILKAN DAN MENUTUP MODAL PERHITUNGAN
-    function showCalculation(namaItem) {
-      const item = calculatedLPLPO.find(x => x.nama === namaItem);
-      
-      if (!item) {
-        alert("Meow! 😿 Obat ini hanya ada di file gabungan LPLPO pusat, namun belum pernah kamu masukkan / tidak ditemukan dalam data Stok Awal (SO) Depo R.I.");
-        return;
+    // Extraction Engine
+    function accumulateQuantity(wb, targetMap, nameKeys, qtyKeys) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+      let nameCol = -1, qtyCol = -1, startRow = 0;
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const row = rows[i] || [];
+        if (row.filter(c => c !== undefined && c !== null && String(c).trim() !== '').length < 2) continue;
+        for (let j = 0; j < row.length; j++) {
+          const val = String(row[j] || '').trim().toLowerCase();
+          if (nameCol === -1 && nameKeys.some(k => val === k || (val.includes(k) && val.length < 35))) { nameCol = j; startRow = i + 1; }
+          if (qtyCol === -1 && qtyKeys.some(k => val === k)) { qtyCol = j; startRow = i + 1; }
+        }
+        if (nameCol !== -1 && qtyCol !== -1) break;
       }
+      if (nameCol === -1) nameCol = 1; if (qtyCol === -1) qtyCol = 2;
+      for (let i = startRow; i < rows.length; i++) {
+        const n = cleanName(rows[i] ? rows[i][nameCol] : '');
+        const q = parseFloat(rows[i] ? rows[i][qtyCol] : 0);
+        if (n && !isNaN(q)) targetMap[n] = (targetMap[n] || 0) + q;
+      }
+    }
+
+    function accumulateWorksheet(wb, fisikMap, realMap) {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+      let nameCol = -1, fisikCol = -1, realCol = -1, startRow = 0;
+      for (let i = 0; i < Math.min(rows.length, 10); i++) {
+        const r = rows[i] || [];
+        for (let j = 0; j < r.length; j++) {
+          const v = String(r[j] || '').trim().toLowerCase();
+          if (nameCol === -1 && (v === 'nama barang' || v === 'nama obat' || v.includes('nama barang'))) { nameCol = j; startRow = i + 1; }
+          if (fisikCol === -1 && (v === 'fisik' || v.includes('fisik')) && !v.includes('selisih')) { fisikCol = j; startRow = i + 1; }
+          if (realCol === -1 && (v === 'real' || v.includes('real')) && !v.includes('selisih')) { realCol = j; startRow = i + 1; }
+        }
+        if (nameCol !== -1 && fisikCol !== -1 && realCol !== -1) break;
+      }
+      if (nameCol === -1) nameCol = 3; if (fisikCol === -1) fisikCol = 9; if (realCol === -1) realCol = 12;
+      for (let i = startRow; i < rows.length; i++) {
+        if (!rows[i]) continue;
+        const n = cleanName(rows[i][nameCol]), qF = parseFloat(rows[i][fisikCol]), qR = parseFloat(rows[i][realCol]);
+        if (n && !isNaN(qF)) fisikMap[n] = (fisikMap[n] || 0) + qF;
+        if (n && !isNaN(qR)) realMap[n] = (realMap[n] || 0) + qR;
+      }
+    }
+
+    function executeMultiProcess() {
+      if (!window.rawFiles.master || !window.rawFiles.ws) return alert("Mohon unggah file Stok Awal dan file Worksheet!");
+      window.parsedData = { masterList: [], inMap: {}, outMap: {}, retMap: {}, hMap: {}, saleMap: {}, wsFisikMap: {}, wsRealMap: {} };
       
+      const wsMaster = window.rawFiles.master.Sheets[window.rawFiles.master.SheetNames[0]];
+      const mRows = XLSX.utils.sheet_to_json(wsMaster, { header: 1 });
+      let hIdx = 0;
+      for (let i=0; i<Math.min(mRows.length, 10); i++) if (mRows[i] && mRows[i].some(c => String(c).toLowerCase().includes('nama'))) { hIdx = i; break; }
+      for (let i = hIdx + 1; i < mRows.length; i++) {
+        if (!mRows[i] || !mRows[i][1]) continue;
+        window.parsedData.masterList.push({ kode: mRows[i][0]||'', nama: String(mRows[i][1]).trim(), cleanNama: cleanName(mRows[i][1]), stokAwal: parseFloat(mRows[i][2])||0 });
+      }
+
+      if (window.rawFiles.in) accumulateQuantity(window.rawFiles.in, window.parsedData.inMap, ['nama barang','nama obat'], ['jumlah','qty']);
+      if (window.rawFiles.out) accumulateQuantity(window.rawFiles.out, window.parsedData.outMap, ['nama barang','nama obat'], ['jumlah','qty']);
+      if (window.rawFiles.ret) accumulateQuantity(window.rawFiles.ret, window.parsedData.retMap, ['nama obat','nama barang'], ['jumlah retur']);
+      if (window.rawFiles.h) accumulateQuantity(window.rawFiles.h, window.parsedData.hMap, ['nama obat','nama barang'], ['jumlah retur','jumlah']);
+      if (window.rawFiles.sale) accumulateQuantity(window.rawFiles.sale, window.parsedData.saleMap, ['nama produk','nama barang'], ['qty','jumlah']);
+      if (window.rawFiles.ws) accumulateWorksheet(window.rawFiles.ws, window.parsedData.wsFisikMap, window.parsedData.wsRealMap);
+
+      window.calculatedLPLPO = [];
+      window.parsedData.masterList.forEach(item => {
+        const k = item.cleanNama, aw = item.stokAwal;
+        const re=window.parsedData.retMap[k]||0, hi=window.parsedData.hMap[k]||0, ma=window.parsedData.inMap[k]||0, ou=window.parsedData.outMap[k]||0, sa=window.parsedData.saleMap[k]||0;
+        const wsF = window.parsedData.wsFisikMap[k]||0, wsR = window.parsedData.wsRealMap[k]!==undefined ? window.parsedData.wsRealMap[k] : 0;
+        const sisa = aw + re + hi + ma - ou - sa;
+        window.calculatedLPLPO.push({ kode: item.kode, nama: item.nama, awal: aw, ret: re, h: hi, in: ma, out: ou, sale: sa, sisa: sisa, worksheet: wsF, selisihFisik: sisa - wsF, real: wsR, selisihReal: wsR - sisa });
+      });
+
+      window.updateStatsAndRender(window.calculatedLPLPO);
+      if(window.saveToCloud) window.saveToCloud(); // Auto save
+    }
+
+    // Global Updater Render
+    window.updateStatsAndRender = function(data) {
+      let c=0, dF=0, dR=0;
+      data.forEach(x => { if(x.selisihFisik===0) c++; else dF++; if(x.selisihReal!==0) dR++; });
+      document.getElementById('statTotalItems').innerText = data.length;
+      document.getElementById('statMatch').innerText = c;
+      document.getElementById('statDiffFisik').innerText = dF;
+      document.getElementById('statDiffReal').innerText = dR;
+      document.getElementById('statsSection').classList.remove('hidden');
+      document.getElementById('resultSection').classList.remove('hidden');
+      filterTable();
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = data.map(item => {
+        let bF = item.selisihFisik > 0 ? "text-rose-700 bg-rose-100 font-bold" : (item.selisihFisik < 0 ? "text-blue-700 bg-blue-100 font-bold" : "text-emerald-700 bg-emerald-50");
+        let bR = item.selisihReal > 0 ? "text-blue-700 bg-blue-100 font-bold" : (item.selisihReal < 0 ? "text-rose-700 bg-rose-100 font-bold" : "text-emerald-700 bg-emerald-50");
+        return `<tr class="hover:bg-teal-50 transition border-b border-slate-100">
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${item.kode}</td>
+          <td class="py-2 px-3 font-bold text-slate-800">${item.nama}</td>
+          <td class="py-2 px-3 text-right font-mono font-medium">${item.awal}</td>
+          <td class="py-2 px-3 text-right font-mono text-blue-600">${item.ret||'-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-purple-600">${item.h||'-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-emerald-600">${item.in||'-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-amber-600">${item.out||'-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-rose-600">${item.sale||'-'}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold bg-teal-100/50 text-teal-900">${item.sisa}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold bg-slate-100 text-slate-900">${item.worksheet}</td>
+          <td class="py-2 px-3 text-right font-mono ${bF}">${item.selisihFisik}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold bg-purple-50 text-purple-900">${item.real}</td>
+          <td class="py-2 px-3 text-right font-mono ${bR}">${item.selisihReal}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function filterTable() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value;
+      renderTable((window.calculatedLPLPO || []).filter(i => {
+        if (query && !i.kode.toLowerCase().includes(query) && !i.nama.toLowerCase().includes(query)) return false;
+        if (status === 'selisih_fisik' && i.selisihFisik === 0) return false;
+        if (status === 'selisih_real' && i.selisihReal === 0) return false;
+        if (status === 'cocok' && (i.selisihFisik !== 0 || i.selisihReal !== 0)) return false;
+        return true;
+      }));
+    }
+
+    // Modal
+    function showCalculation(namaItem) {
+      const item = window.calculatedLPLPO.find(x => x.nama === namaItem);
+      if (!item) return alert("Meow! 😿 Obat ini belum dimasukkan dalam data Stok Awal Depo R.I.");
       document.getElementById('modalNama').innerText = item.nama;
       document.getElementById('modalAwal').innerText = item.awal;
       document.getElementById('modalIn').innerText = item.in;
@@ -1129,16 +766,177 @@
       document.getElementById('modalOut').innerText = item.out;
       document.getElementById('modalSale').innerText = item.sale;
       document.getElementById('modalSisa').innerText = item.sisa;
-      
       document.getElementById('calcModal').classList.remove('hidden');
     }
+    function closeCalcModal() { document.getElementById('calcModal').classList.add('hidden'); }
 
-    function closeCalcModal() {
-      document.getElementById('calcModal').classList.add('hidden');
+    // Export Excel (LPLPO)
+    const colId = idx => { let l='', c=idx+1; while(c>0){ let t=(c-1)%26; l=String.fromCharCode(65+t)+l; c=Math.floor((c-t)/26); } return l; }
+    function detectCols(wb, defN, defQ) {
+      if(!wb || !wb.SheetNames.length) return { n: colId(defN), q: colId(defQ) };
+      const r = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1});
+      for(let i=0; i<Math.min(r.length,10); i++){
+        if(!r[i] || r[i].length<2) continue;
+        const nm=r[i].findIndex(c=>String(c||'').toLowerCase().includes('nama')), qt=r[i].findIndex(c=>String(c||'').toLowerCase().includes('jumlah')||String(c||'').toLowerCase()==='qty');
+        if(nm>=0 && qt>=0) return { n:colId(nm), q:colId(qt) };
+      }
+      return { n: colId(defN), q: colId(defQ) };
+    }
+    function exportToIdenticalExcel() {
+      if (!window.calculatedLPLPO || !window.calculatedLPLPO.length) return alert("Data kosong!");
+      if (!window.rawFiles.ws) {
+        return alert("⚠️ MAAF! Karena data ini baru dimuat dari Cloud (Internet), aplikasi tidak memiliki file Excel sumber Anda.\n\nJika ingin mendownload format Excel ber-RUMUS, mohon upload ulang file-file sumber Anda di atas terlebih dahulu. 🐾");
+      }
+      const wb = XLSX.utils.book_new();
+      const rows = [['Kode', 'Nama Barang', 'Depo RI', 'RET', 'H', 'IN', 'OUT', 'SALE', 'SISA', 'WORKSHEET', 'SELISIH', 'REAL', 'SELISIH REAL']];
+      
+      const rC = detectCols(window.rawFiles.ret, 5, 7), hC = detectCols(window.rawFiles.h, 1, 2), iC = detectCols(window.rawFiles.in, 1, 2), oC = detectCols(window.rawFiles.out, 1, 2), sC = detectCols(window.rawFiles.sale, 1, 2);
+      const wsCols = { n:'D', f:'J', r:'M' }; // Simplified assumption for worksheet export
+
+      window.calculatedLPLPO.forEach((it, i) => {
+        const r = i + 2;
+        rows.push([ it.kode, it.nama, it.awal,
+          { t:'n', f:`IFERROR(SUMIF(RET!$${rC.n}:$${rC.n}, $B${r}, RET!$${rC.q}:$${rC.q}), 0)`, v:it.ret },
+          { t:'n', f:`IFERROR(SUMIF(H!$${hC.n}:$${hC.n}, $B${r}, H!$${hC.q}:$${hC.q}), 0)`, v:it.h },
+          { t:'n', f:`IFERROR(SUMIF(IN!$${iC.n}:$${iC.n}, $B${r}, IN!$${iC.q}:$${iC.q}), 0)`, v:it.in },
+          { t:'n', f:`IFERROR(SUMIF(O!$${oC.n}:$${oC.n}, $B${r}, O!$${oC.q}:$${oC.q}), 0)`, v:it.out },
+          { t:'n', f:`IFERROR(SUMIF(SALE!$${sC.n}:$${sC.n}, $B${r}, SALE!$${sC.q}:$${sC.q}), 0)`, v:it.sale },
+          { t:'n', f:`C${r}+D${r}+E${r}+F${r}-G${r}-H${r}`, v:it.sisa },
+          { t:'n', f:`IFERROR(SUMIF(worksheet!$${wsCols.n}:$${wsCols.n}, $B${r}, worksheet!$${wsCols.f}:$${wsCols.f}), 0)`, v:it.worksheet },
+          { t:'n', f:`I${r}-J${r}`, v:it.selisihFisik },
+          { t:'n', f:`IFERROR(SUMIF(worksheet!$${wsCols.n}:$${wsCols.n}, $B${r}, worksheet!$${wsCols.r}:$${wsCols.r}), 0)`, v:it.real },
+          { t:'n', f:`L${r}-I${r}`, v:it.selisihReal }
+        ]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'LPLPO RI');
+      const addS = (w, nm) => { if(w && w.SheetNames.length) XLSX.utils.book_append_sheet(wb, w.Sheets[w.SheetNames[0]], nm); else XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No Data']]), nm); };
+      addS(window.rawFiles.ws, 'worksheet'); addS(window.rawFiles.master, 'SO LALU'); addS(window.rawFiles.in, 'IN'); addS(window.rawFiles.h, 'H'); addS(window.rawFiles.ret, 'RET'); addS(window.rawFiles.out, 'O'); addS(window.rawFiles.sale, 'SALE');
+      XLSX.writeFile(wb, "LPLPO_Depo_Rawat_Inap_GENERATED.xlsx");
     }
 
-    function resetAllData() {
-      location.reload();
+    // ====== BANDING LPLPO PUSAT ======
+    const MONTHS = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+    function handleLplpoFile(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase() === 'LPLPO');
+        if (!sheetName) return alert('Sheet bernama "LPLPO" tidak ditemukan.');
+        window.lplpoState.rowOffset = XLSX.utils.decode_range(wb.Sheets[sheetName]['!ref']).s.r;
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
+        let hRow = -1, nameCol = -1;
+        for (let i = 0; i < Math.min(rows.length, 30) && hRow === -1; i++) {
+          const r = rows[i] || [];
+          for (let j = 0; j < r.length; j++) if (cleanName(r[j]) === 'NAMA OBAT' || cleanName(r[j]) === 'NAMA BARANG') { hRow = i; nameCol = j; break; }
+        }
+        if (hRow === -1) return alert('Header "NAMA OBAT" tidak ditemukan.');
+        let kodeCol = nameCol - 1;
+        (rows[hRow] || []).forEach((c, j) => { if (cleanName(c) === 'KODE') kodeCol = j; });
+        const months = [];
+        (rows[hRow] || []).forEach((c, j) => { const v = cleanName(c); if (MONTHS.includes(v)) months.push({ name: v, col: j }); });
+        Object.assign(window.lplpoState, { rows, hRow, nameCol, kodeCol, months });
+        const sel = document.getElementById('cmpMonth');
+        sel.innerHTML = months.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+        sel.value = months[months.length - 1].name;
+        sel.classList.remove('hidden');
+        document.getElementById('cmpFileLabel').innerHTML = `<span class="text-teal-700 font-bold"><i class="fa-solid fa-check"></i> LPLPO Pusat Terbaca</span>`;
+        onMonthChange();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function onMonthChange() {
+      const monthName = document.getElementById('cmpMonth').value;
+      const m = window.lplpoState.months.find(x => x.name === monthName); if (!m) return;
+      let selCol = (window.lplpoState.rows[window.lplpoState.hRow + 1] || []).findIndex(x => cleanName(x) === 'SELISIH');
+      if (selCol === -1) selCol = m.col + 2; // Tebak jika merged
+      const groups = {}; let order = 0;
+      for (let i = window.lplpoState.hRow + 1; i < window.lplpoState.rows.length; i++) {
+        const nm = window.lplpoState.rows[i][window.lplpoState.nameCol];
+        if (typeof nm !== 'string' || !nm.trim() || !isNaN(Number(nm))) continue;
+        const key = cleanName(nm), rawKey = nm.trim().toUpperCase(), v = parseFloat(window.lplpoState.rows[i][selCol]);
+        if (!groups[key]) groups[key] = { kode: window.lplpoState.rows[i][window.lplpoState.kodeCol]||'', nama: nm.trim(), order: order++, rows: [], raws: {} };
+        groups[key].rows.push({ row: i + 1 + window.lplpoState.rowOffset, sel: isNaN(v) ? 0 : v });
+        if (!(rawKey in groups[key].raws)) groups[key].raws[rawKey] = isNaN(v) ? 0 : v;
+      }
+      const map = {}, dupGroups = [];
+      Object.keys(groups).forEach(key => {
+        const sel = Object.values(groups[key].raws).reduce((a,b)=>a+b,0);
+        map[key] = { ...groups[key], sel, rows: groups[key].rows.map(x=>x.row) };
+        if (groups[key].rows.length > 1) dupGroups.push({ ...groups[key], sel, same: Object.keys(groups[key].raws).length === 1 });
+      });
+      window.lplpoState.map = map; window.lplpoState.dupGroups = dupGroups;
+      
+      const ready = window.lplpoState.map && window.calculatedLPLPO.length > 0;
+      document.getElementById('cmpHint').classList.toggle('hidden', !!ready);
+      document.getElementById('cmpResult').classList.toggle('hidden', !ready);
+      if(ready) {
+        const riMap = {};
+        window.calculatedLPLPO.forEach((it, idx) => { if (!(cleanName(it.nama) in riMap)) riMap[cleanName(it.nama)] = { kode: it.kode, nama: it.nama, ri: -it.selisihFisik, idx }; });
+        window.compareRows = [];
+        new Set([...Object.keys(window.lplpoState.map), ...Object.keys(riMap)]).forEach(key => {
+          const a = window.lplpoState.map[key], b = riMap[key], L = a ? a.sel : 0, ri = b ? b.ri : 0;
+          let cat = 'opp';
+          if (L !== 0 && ri === 0) cat = 'other';
+          else if (L === 0 && ri !== 0) cat = 'riOnly';
+          else if (L === 0 && ri === 0) cat = 'ok';
+          else if (L === ri) cat = 'full';
+          else if (Math.sign(L) === Math.sign(ri) && Math.abs(ri) < Math.abs(L)) cat = 'part';
+          window.compareRows.push({ kode: (a&&a.kode)||(b&&b.kode)||'', nama: (a&&a.nama)||(b&&b.nama), L, ri, luar: L - ri, cat, rows: a?a.rows:[], order: a?a.order:1e6+b.idx, inRI: !!b });
+        });
+        window.compareRows.sort((x, y) => x.order - y.order);
+        window.renderCompareUI(window.compareRows);
+        if(window.saveToCloud) window.saveToCloud(); // Auto save when compare is done
+      }
+    }
+
+    const CAT = { full: { label: 'Sepenuhnya Depo RI', cls: 'bg-emerald-100 text-emerald-800' }, part: { label: 'Sebagian dari Depo RI', cls: 'bg-amber-100 text-amber-800' }, other: { label: 'Bukan dari Depo RI', cls: 'bg-rose-100 text-rose-800' }, opp: { label: 'Berlawanan Arah', cls: 'bg-purple-100 text-purple-800' }, riOnly: { label: 'Hanya di Depo RI (LPLPO=0)', cls: 'bg-blue-100 text-blue-800' } };
+
+    window.renderCompareUI = function(rows) {
+      // Render dups
+      const d = window.lplpoState.dupGroups;
+      document.getElementById('dupPanel').classList.toggle('hidden', d.length === 0);
+      document.getElementById('dupCount').innerText = d.length;
+      document.getElementById('dupInfo').innerText = `${d.filter(g=>g.same).length} obat tertulis identik (vlookup 1x), ${d.filter(g=>!g.same).length} nama beda spasi (dijumlah).`;
+      document.getElementById('dupBody').innerHTML = d.map(g => `<tr class="border-b border-amber-100/50"><td class="py-1 px-2 font-bold">${g.nama}</td><td class="py-1 px-2 font-mono">${g.kode}</td><td class="py-1 px-2">${g.rows.join(', ')}</td><td class="py-1 px-2 font-mono">${g.sel}</td><td class="py-1 px-2"><span class="px-2 rounded-full text-[9px] ${g.same?'bg-slate-200':'bg-amber-200'}">${g.same?'1x':'Jml'}</span></td></tr>`).join('');
+      
+      const counts = { full:0, part:0, other:0, opp:0, riOnly:0 };
+      rows.forEach(r => { if(counts[r.cat]!==undefined) counts[r.cat]++; });
+      
+      document.getElementById('cmpCards').innerHTML = `<div class="p-3 rounded-lg bg-teal-50 border border-teal-200"><p class="text-[10px] text-teal-600 font-bold uppercase tracking-wider">Item Selisih LPLPO</p><p class="text-xl font-black text-teal-900">${rows.filter(r=>r.L!==0).length}</p></div>` +
+        Object.keys(CAT).map(k => `<div class="p-3 rounded-lg border border-slate-200 bg-white/50"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider line-clamp-1">${CAT[k].label}</p><p class="text-xl font-black text-slate-800">${counts[k]}</p></div>`).join('');
+      
+      renderCompare();
+    };
+
+    function renderCompare() {
+      const q = document.getElementById('cmpSearch').value.toLowerCase(), f = document.getElementById('cmpFilter').value;
+      const data = window.compareRows.filter(r => {
+        if(f==='issue' && r.cat==='ok') return false; if(f!=='all' && f!=='issue' && r.cat!==f) return false;
+        return !q || String(r.kode).toLowerCase().includes(q) || r.nama.toLowerCase().includes(q);
+      });
+      document.getElementById('cmpBody').innerHTML = data.map(r => {
+        const sN = r.nama.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        return `<tr class="border-b border-slate-200/50 hover:bg-white/80 transition-colors">
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${r.rows.length?r.rows.join(','):'-'}${r.rows.length>1?' 😿':''}</td>
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${r.kode}</td>
+          <td class="py-2 px-3 font-bold text-slate-800 flex items-center">${r.nama} <button onclick="showCalculation('${sN}')" class="ml-2 bg-slate-200 hover:bg-teal-200 rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow-sm transition" title="Lihat Sisa">🐾</button></td>
+          <td class="py-2 px-3 text-right font-mono font-bold">${r.L}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold text-teal-700">${r.ri}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold text-rose-700">${r.luar}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${CAT[r.cat]?CAT[r.cat].cls:'bg-slate-100 text-slate-500'}">${CAT[r.cat]?CAT[r.cat].label:'Cocok'}</span></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">😺 Tidak ada data</td></tr>';
+    }
+
+    function exportCompare() {
+      if (!window.compareRows.length) return;
+      const month = document.getElementById('cmpMonth').value || 'Terakhir';
+      const rows = [['Baris', 'Kode', 'Nama Barang', `Selisih LPLPO`, 'Selisih Depo RI (Fisik-Sisa)', 'Luar Depo RI', 'Kesimpulan']];
+      window.compareRows.filter(r => r.cat !== 'ok').forEach(r => rows.push([r.rows.join(', '), r.kode, r.nama, r.L, r.ri, r.luar, CAT[r.cat].label]));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Banding');
+      XLSX.writeFile(wb, `DESK_STOK_OPNAME_${month}.xlsx`);
     }
   </script>
 </body>
