@@ -10,7 +10,7 @@
       50:'#f4f9f3',100:'#e6f1e7',200:'#d2e5d5',300:'#b4d2bb',400:'#93bf9e',500:'#78ae86',
       600:'#5f9a6f',700:'#4f8560',800:'#3f6e4f',900:'#2f5440' } } } } };
   </script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
@@ -27,7 +27,7 @@
     button, label { transition: all .2s; }
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 4px; }
-    
+
     @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
     .animate-pop { animation: popIn 0.2s ease-out forwards; }
     .fade-in { animation: popIn 0.4s ease-out forwards; }
@@ -38,10 +38,10 @@
   <!-- ================= LOGIN SECTION ================= -->
   <section id="login-section" class="flex-1 flex items-center justify-center p-4 fade-in">
     <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl max-w-sm w-full p-8 border border-teal-200 text-center">
-      <div class="text-6xl cat-bounce mb-3">🐱</div>
+      <img src="https://i.postimg.cc/Z5nV96Bs/IMG-20261105-211548.jpg" alt="Logo LPLPO" onerror="this.onerror=null;this.src='https://placehold.co/96x96/e6f1e7/2f5440?text=LPLPO';" class="w-24 h-24 mx-auto mb-3 rounded-full object-cover shadow-md border-2 border-teal-200 bg-white/70 p-1 cat-bounce">
       <h2 class="text-2xl font-extrabold text-teal-900 leading-tight mb-1">LPLPO & Stok<br>Depo R.I</h2>
       <p class="text-[11px] text-teal-600 font-semibold mb-6">Rekonsiliasi mutasi obat & SO otomatis🐾</p>
-      
+
       <form id="login-form" class="space-y-4 text-left">
         <div>
           <label class="block text-xs font-bold text-teal-800 mb-1">Email</label>
@@ -73,8 +73,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <span id="cloud-status" class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2 py-1 rounded-full"><i class="fa-solid fa-cloud-check"></i> Tersimpan</span>
-          <button onclick="logout()" class="px-3 py-1.5 bg-white/80 hover:bg-white text-teal-800 text-xs font-bold rounded-full border border-teal-200 shadow-sm transition"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
+          <span id="cloud-status" class="text-[10px] font-bold bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full"><i class="fa-solid fa-cloud-check"></i> Cloud Siap</span>
+          <button onclick="syncFromCloudNow()" class="px-2.5 py-1.5 bg-white/80 hover:bg-white text-teal-700 text-xs font-bold rounded-full border border-teal-200 shadow-sm transition" title="Ambil data terbaru dari Cloud"><i class="fa-solid fa-rotate"></i> Sync</button>
+          <button onclick="openLogoutModal()" class="px-3 py-1.5 bg-white/80 hover:bg-white text-teal-800 text-xs font-bold rounded-full border border-teal-200 shadow-sm transition"><i class="fa-solid fa-right-from-bracket"></i> Keluar</button>
         </div>
       </div>
     </header>
@@ -84,6 +85,7 @@
       <div class="flex flex-wrap gap-2">
         <button id="tabSheet1" onclick="switchSheet(1)" class="sheet-tab sheet-tab-on">🐱 LPLPO & Stok Opname Depo R.I</button>
         <button id="tabSheet2" onclick="switchSheet(2)" class="sheet-tab">🐾 DESK STOK OPNAME</button>
+        <button id="tabSheet3" onclick="switchSheet(3)" class="sheet-tab">💊 PSIKOTROPIK & NARKOTIK</button>
       </div>
 
       <!-- Sheet 1: LPLPO -->
@@ -91,7 +93,7 @@
         <div class="bg-white-glass rounded-xl border border-slate-200 p-5">
           <div class="flex border-b border-slate-200 mb-5">
             <button id="tabBtnMulti" onclick="switchMode('multi')" class="px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2">
-              <i class="fa-solid fa-folder-tree"></i> Mode 1: Upload Terpisah (7 Berkas)
+              <i class="fa-solid fa-folder-tree"></i> Mode 1: Upload Terpisah (6 Berkas)
             </button>
             <button id="tabBtnSingle" onclick="switchMode('single')" class="px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2">
               <i class="fa-solid fa-file-excel"></i> Mode 2: 1 File Gabungan
@@ -99,10 +101,22 @@
           </div>
 
           <div id="panelMulti" class="space-y-4">
-            <p class="text-[11px] text-slate-500 mb-3 bg-teal-50/50 p-2 rounded-lg border border-teal-100">
-              <i class="fa-solid fa-circle-info text-teal-600 mr-1"></i> <b>Info Cloud:</b> Jika Anda hanya ingin melihat data, tabel di bawah adalah data terakhir yang Anda simpan. Jika ingin men-download Excel dengan RUMUS lengkap, Anda harus meng-upload ulang file sumbernya di sini.
+            <p class="text-[11px] text-slate-500 mb-2 bg-teal-50/50 p-2 rounded-lg border border-teal-100">
+              <i class="fa-solid fa-circle-info text-teal-600 mr-1"></i> <b>Info Cloud:</b> Tabel di bawah adalah data terakhir yang tersimpan di Cloud dan bisa langsung Anda <b>Download Excel LPLPO</b> kapan saja tanpa upload ulang. Jika ingin menyertakan sheet sumber mentah (IN, O, RET, SALE, worksheet) dengan rumus SUMIF, cukup upload ulang file sumbernya di sini.
             </p>
-            
+
+            <!-- Pengaturan Kata Kunci Deteksi Distribusi -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-white/70 p-3 rounded-lg border border-teal-100 text-xs">
+              <div>
+                <label class="block text-[10px] font-bold text-teal-800 uppercase mb-1"><i class="fa-solid fa-hospital-user mr-1"></i> Kata Kunci Depo Anda (Untuk Auto IN / OUT)</label>
+                <input id="cfgDepoKey" type="text" value="RAWAT INAP, DEPO RI, RANAP, FARMASI RI, RI" oninput="refreshDistPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Pisahkan dengan koma...">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-teal-800 uppercase mb-1"><i class="fa-solid fa-warehouse mr-1"></i> Kata Kunci Gudang Pusat (Selain ini = Depo Lain / Lain2)</label>
+                <input id="cfgGudangKey" type="text" value="GUDANG, IFRS, LOGISTIK, PBF, FARMASI PUSAT" oninput="refreshDistPreview()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="Pisahkan dengan koma...">
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
               <!-- Upload Boxes -->
               <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
@@ -117,33 +131,22 @@
                 <p id="label-master" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
               </div>
 
-              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
+              <!-- 1 File Distribusi Gabungan (IN & OUT Otomatis) -->
+              <div class="p-3.5 rounded-lg border-2 border-dashed border-emerald-300 hover:border-teal-500 bg-emerald-50/40 transition lg:col-span-2">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle-down text-emerald-600 mr-1"></i> 2. Masuk (IN)</span>
-                  <span id="badge-in" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-right-left text-emerald-600 mr-1"></i> 2. Laporan Sistem Distribusi (Auto IN & OUT)</span>
+                  <span id="badge-dist" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
                 </div>
-                <input type="file" id="file-in" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'in')">
-                <label for="file-in" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
+                <input type="file" id="file-dist" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'dist')">
+                <label for="file-dist" class="w-full py-2 px-3 bg-white border border-emerald-300 rounded text-xs text-center font-bold text-emerald-700 hover:bg-emerald-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih 1 File Laporan Distribusi SIMRS
                 </label>
-                <p id="label-in" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
+                <p id="label-dist" class="text-[11px] text-slate-500 mt-1.5 truncate">Otomatis memisahkan Masuk (Gudang & Depo Lain) dan Keluar (Depo Lain)</p>
               </div>
 
               <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-circle-up text-amber-600 mr-1"></i> 3. Keluar (OUT)</span>
-                  <span id="badge-out" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
-                </div>
-                <input type="file" id="file-out" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'out')">
-                <label for="file-out" class="w-full py-2 px-3 bg-white border border-slate-300 rounded text-xs text-center font-medium text-slate-600 hover:bg-slate-50 flex items-center justify-center gap-1.5 cursor-pointer shadow-sm">
-                  <i class="fa-solid fa-arrow-up-from-bracket"></i> Pilih File
-                </label>
-                <p id="label-out" class="text-[11px] text-slate-400 mt-1.5 truncate">Belum ada file</p>
-              </div>
-
-              <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-rotate-left text-blue-600 mr-1"></i> 4. Retur Resep</span>
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-rotate-left text-blue-600 mr-1"></i> 3. Retur Resep</span>
                   <span id="badge-ret" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
                 </div>
                 <input type="file" id="file-ret" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'ret')">
@@ -155,7 +158,7 @@
 
               <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-hand-holding-medical text-purple-600 mr-1"></i> 5. Obat Hibah</span>
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-hand-holding-medical text-purple-600 mr-1"></i> 4. Obat Hibah</span>
                   <span id="badge-h" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
                 </div>
                 <input type="file" id="file-h" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'h')">
@@ -167,7 +170,7 @@
 
               <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-cart-shopping text-rose-600 mr-1"></i> 6. Penjualan</span>
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-cart-shopping text-rose-600 mr-1"></i> 5. Penjualan</span>
                   <span id="badge-sale" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
                 </div>
                 <input type="file" id="file-sale" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'sale')">
@@ -179,7 +182,7 @@
 
               <div class="p-3.5 rounded-lg border-2 border-dashed border-slate-200 hover:border-teal-500 bg-white/50 transition">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-clipboard-check text-teal-600 mr-1"></i> 7. Worksheet</span>
+                  <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-clipboard-check text-teal-600 mr-1"></i> 6. Worksheet</span>
                   <span id="badge-ws" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-medium">Kosong</span>
                 </div>
                 <input type="file" id="file-ws" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleSingleFileInput(event, 'ws')">
@@ -193,9 +196,46 @@
                 <button onclick="executeMultiProcess()" class="w-full py-3 px-4 bg-teal-600 hover:bg-teal-700 text-white rounded-lg font-semibold text-xs transition duration-150 shadow-sm flex items-center justify-center gap-2">
                   <i class="fa-solid fa-calculator"></i> Hitung & Simpan Cloud
                 </button>
-                <span class="text-[10px] text-teal-700 mt-2 text-center">Data akan disimpan permanen ke server</span>
+                <span class="text-[10px] text-teal-700 mt-2 text-center">Otomatis hitung LPLPO + Psikotropik/Narkotik</span>
               </div>
             </div>
+
+            <!-- INSPEKTOR KOLOM DISTRIBUSI (Muncul saat file distribusi diupload) -->
+            <details id="distInspector" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs space-y-3" open>
+              <summary class="cursor-pointer font-extrabold text-emerald-900 flex items-center justify-between outline-none">
+                <span><i class="fa-solid fa-magnifying-glass-chart mr-1.5"></i> Inspektor Pemisahan Distribusi IN & OUT (Cek Akurasi Kolom)</span>
+                <span id="distSummaryBadge" class="text-[10px] bg-white text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200"></span>
+              </summary>
+              <div class="pt-2 space-y-3">
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Kolom Nama Obat</label>
+                    <select id="distColName" onchange="refreshDistPreview(true)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Kolom Jumlah/Qty</label>
+                    <select id="distColQty" onchange="refreshDistPreview(true)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Kolom Asal/Pengirim</label>
+                    <select id="distColAsal" onchange="refreshDistPreview(true)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Kolom Tujuan/Penerima</label>
+                    <select id="distColTujuan" onchange="refreshDistPreview(true)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Kolom Jenis/Arah</label>
+                    <select id="distColType" onchange="refreshDistPreview(true)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white"></select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Kolom Status</label>
+                    <select id="distColStatus" onchange="refreshDistPreview(true)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white"></select>
+                  </div>
+                </div>
+                <div id="distUnitsInfo" class="text-[11px] bg-white/85 rounded-lg p-2.5 border border-emerald-200 text-slate-700 leading-relaxed"></div>
+              </div>
+            </details>
           </div>
 
           <div id="panelSingle" class="hidden">
@@ -204,7 +244,7 @@
               <div class="space-y-2">
                 <i class="fa-solid fa-file-excel text-4xl text-teal-600 mb-2"></i>
                 <h3 class="text-sm font-semibold text-slate-700">🐱ྀི ⋆🐾° ᡣ𐭩 Tarik & Lepas File Excel SO Gabungan di Sini</h3>
-                <p class="text-[11px] text-slate-500">File berisi sheet: SO, IN, O, RET, H, SALE, Worksheet</p>
+                <p class="text-[11px] text-slate-500">File berisi sheet: SO, DISTRIBUSI (atau IN & O), RET, H, SALE, Worksheet</p>
                 <button type="button" onclick="document.getElementById('singleFileInput').click()" class="mt-3 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">
                   Pilih File Excel
                 </button>
@@ -292,7 +332,7 @@
             </div>
           </div>
           <p id="cmpFileLabel" class="text-[11px] text-slate-400">Belum ada file dipilih.</p>
-          
+
           <details id="dupPanel" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-3 shadow-inner">
             <summary class="cursor-pointer text-xs font-bold text-amber-800 outline-none">😿 Nama ganda di sheet LPLPO Pusat: <span id="dupCount">0</span> obat</summary>
             <p id="dupInfo" class="text-[11px] text-slate-600 mt-2 font-medium"></p>
@@ -348,11 +388,138 @@
           </div>
         </div>
       </div>
+
+      <!-- Sheet 3: LAPORAN PSIKOTROPIK & NARKOTIK -->
+      <div id="sheet3" class="hidden space-y-5">
+        <div class="bg-white-glass rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-extrabold text-slate-800">💊 LAPORAN PSIKOTROPIKA & NARKOTIKA <span class="text-[10px] font-bold text-white bg-purple-600 px-2 py-0.5 rounded-full ml-1 shadow-sm">Otomatis</span></h2>
+              <p class="text-xs text-slate-500 mt-1">Penerimaan & Pengeluaran <b>Lain-lain</b> otomatis mengambil mutasi yang bersumber/bertujuan ke <b>Depo Lain</b> dari Laporan Distribusi.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <input type="file" id="file-pn-master" accept=".xlsx, .xls" class="hidden" onchange="handlePnMasterFile(event)">
+              <label for="file-pn-master" class="px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-md cursor-pointer flex items-center gap-1.5 shadow-sm transition" title="Upload file LAPORAN PSIKOTROPIK NARKOTIK 2026.xlsx untuk membaca daftar obat RS Anda">
+                <i class="fa-solid fa-file-import"></i> Import Daftar Obat RS
+              </label>
+              <button onclick="openPnDrugModal()" class="px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold rounded-md flex items-center gap-1.5 shadow-sm transition">
+                <i class="fa-solid fa-sliders"></i> Kelola Daftar Obat
+              </button>
+              <button onclick="exportPsikoNarkoExcel()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-md flex items-center gap-1.5 shadow transition">
+                <i class="fa-solid fa-file-excel"></i> Download Excel
+              </button>
+            </div>
+          </div>
+
+          <p id="pnMasterLabel" class="text-[11px] text-slate-500 bg-purple-50/70 border border-purple-100 px-3 py-2 rounded-lg">
+            <i class="fa-solid fa-wand-magic-sparkles text-purple-600 mr-1"></i> Menggunakan kamus bawaan Narkotika & Psikotropika RS. Anda juga bisa klik <b>Import Daftar Obat RS</b> (upload file <i>LAPORAN PSIKOTROPIK NARKOTIK 2026.xlsx</i>) agar daftar obat 100% identik dengan format RS Anda.
+          </p>
+
+          <!-- Pengaturan Kop Laporan Excel -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white/70 p-3 rounded-lg border border-purple-100 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold text-purple-800 uppercase mb-1">Bulan Laporan</label>
+              <input id="pnBulan" type="text" value="NOVEMBER 2026" class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs font-bold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-800 uppercase mb-1">Penanggung Jawab</label>
+              <input id="pnPj" type="text" value="Devi, Apt." class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs font-bold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-800 uppercase mb-1">No. Form</label>
+              <input id="pnFormNo" type="text" value="N.105" class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs font-bold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-800 uppercase mb-1">Lembar</label>
+              <input id="pnLembar" type="text" value="I" class="w-full px-2.5 py-1.5 border border-slate-300 rounded text-xs font-bold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400">
+            </div>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="p-3 rounded-lg bg-white/70 border border-slate-200">
+              <p class="text-[10px] font-bold text-slate-500 uppercase">Total Item Terdeteksi</p>
+              <p id="pnStatTotal" class="text-xl font-black text-slate-800">0</p>
+            </div>
+            <div class="p-3 rounded-lg bg-rose-50/80 border border-rose-200">
+              <p class="text-[10px] font-bold text-rose-700 uppercase">Golongan Narkotika</p>
+              <p id="pnStatNarko" class="text-xl font-black text-rose-800">0</p>
+            </div>
+            <div class="p-3 rounded-lg bg-purple-50/80 border border-purple-200">
+              <p class="text-[10px] font-bold text-purple-700 uppercase">Golongan Psikotropika</p>
+              <p id="pnStatPsiko" class="text-xl font-black text-purple-800">0</p>
+            </div>
+            <div class="p-3 rounded-lg bg-amber-50/80 border border-amber-200">
+              <p class="text-[10px] font-bold text-amber-700 uppercase">Item Ada Selisih Fisik</p>
+              <p id="pnStatDiff" class="text-xl font-black text-amber-800">0</p>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-col md:flex-row gap-3 justify-between items-start md:items-center">
+            <div class="flex flex-wrap flex-1 gap-2 items-center w-full">
+              <input type="text" id="pnSearch" oninput="renderPsikoNarko()" placeholder="Cari nama obat narkotik / psikotropik..." class="flex-1 min-w-[200px] text-xs font-medium border border-slate-300 shadow-inner rounded-md px-3 py-2 bg-white">
+              <select id="pnFilterGol" onchange="renderPsikoNarko()" class="text-xs font-bold border border-slate-300 shadow-sm rounded-md px-2.5 py-2 bg-white">
+                <option value="all">Semua Golongan</option>
+                <option value="NARKOTIKA">Hanya Narkotika</option>
+                <option value="PSIKOTROPIKA">Hanya Psikotropika</option>
+              </select>
+              <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white px-2.5 py-2 rounded-md border border-slate-200 cursor-pointer select-none">
+                <input type="checkbox" id="pnOnlyActive" onchange="renderPsikoNarko()" class="rounded text-teal-600">
+                Ada Stok/Mutasi Saja
+              </label>
+            </div>
+          </div>
+
+          <!-- Tabel Psikotropik & Narkotik -->
+          <div class="overflow-x-auto custom-scrollbar max-h-[540px] overflow-y-auto border border-slate-200 rounded-lg bg-white/85">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10 shadow-sm">
+                <tr class="border-b border-slate-200">
+                  <th rowspan="2" class="py-2 px-3 font-bold border-r border-slate-200 text-center">NO</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold border-r border-slate-200">NAMA BARANG</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold text-center border-r border-slate-200">GOL</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold text-center border-r border-slate-200">SATUAN</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold text-right border-r border-slate-200">STOK AWAL</th>
+                  <th colspan="3" class="py-1.5 px-3 font-extrabold text-center bg-emerald-100/80 text-emerald-900 border-b border-r border-emerald-200">PENERIMAAN</th>
+                  <th colspan="2" class="py-1.5 px-3 font-extrabold text-center bg-rose-100/80 text-rose-900 border-b border-r border-rose-200">PENGGUNAAN</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold text-right bg-teal-100/80 text-teal-900 border-r border-slate-200">STOK AKHIR</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold text-right bg-slate-200/80 text-slate-800 border-r border-slate-200">FISIK (SO)</th>
+                  <th rowspan="2" class="py-2 px-3 font-bold text-right">SELISIH</th>
+                </tr>
+                <tr class="border-b border-slate-300">
+                  <th class="py-1.5 px-3 font-bold text-right bg-emerald-50 text-blue-800">RETUR</th>
+                  <th class="py-1.5 px-3 font-bold text-right bg-emerald-50 text-emerald-800">LAIN2</th>
+                  <th class="py-1.5 px-3 font-bold text-right bg-emerald-50 text-emerald-900 border-r border-emerald-200">GDG</th>
+                  <th class="py-1.5 px-3 font-bold text-right bg-rose-50 text-rose-800">LAIN2</th>
+                  <th class="py-1.5 px-3 font-bold text-right bg-rose-50 text-rose-900 border-r border-rose-200">RESEP</th>
+                </tr>
+              </thead>
+              <tbody id="pnBody" class="divide-y divide-slate-100 font-medium"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </main>
 
     <footer class="py-4 text-center text-[10px] text-slate-500 font-bold tracking-wide">
       🐾 LPLPO & Stok Opname Depo R.I &copy; 2026 — Dibuat dengan mumet dan ditemani banyak kucing 😻🐱🌸
     </footer>
+  </div>
+
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div id="logoutModal" class="fixed inset-0 bg-slate-900/40 hidden z-50 flex items-center justify-center backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-teal-100 w-full max-w-xs overflow-hidden animate-pop p-5 text-center space-y-4">
+      <div class="text-4xl">🐱</div>
+      <div>
+        <h3 class="font-extrabold text-slate-800 text-sm">Keluar dari Akun?</h3>
+        <p class="text-xs text-slate-500 mt-1">Data terakhir Anda sudah aman tersimpan di Cloud.</p>
+      </div>
+      <div class="flex gap-2 justify-center pt-1">
+        <button onclick="closeLogoutModal()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Batal</button>
+        <button onclick="confirmLogout()" class="px-4 py-2 text-xs font-bold text-white bg-rose-500 hover:bg-rose-600 rounded-xl shadow">Ya, Keluar</button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL DETAIL PERHITUNGAN -->
@@ -364,7 +531,7 @@
       </div>
       <div class="p-5 space-y-3 bg-slate-50">
         <p id="modalNama" class="text-sm font-extrabold text-slate-800 border-b border-slate-200 pb-2 mb-3 leading-tight"></p>
-        
+
         <div class="flex justify-between items-center text-xs font-medium">
           <span class="text-slate-600">Stok Awal (SO Lalu)</span>
           <span id="modalAwal" class="font-mono font-bold text-slate-800">0</span>
@@ -389,7 +556,7 @@
           <span class="text-rose-700"><i class="fa-solid fa-minus text-[10px] mr-1"></i>Penjualan (SALE)</span>
           <span id="modalSale" class="font-mono font-bold text-rose-700">0</span>
         </div>
-        
+
         <div class="border-t-2 border-dashed border-teal-200 pt-3 mt-3 flex justify-between items-center">
           <span class="text-sm font-extrabold text-teal-800">= Sisa Sistem</span>
           <span id="modalSisa" class="text-base font-mono font-black text-teal-900 bg-teal-100 px-3 py-1 rounded-lg border border-teal-200 shadow-inner">0</span>
@@ -401,194 +568,152 @@
     </div>
   </div>
 
+  <!-- MODAL KELOLA DAFTAR OBAT PSIKOTROPIK & NARKOTIK -->
+  <div id="pnDrugModal" class="fixed inset-0 bg-slate-900/40 hidden z-50 flex items-center justify-center backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-purple-100 w-full max-w-lg overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-purple-600 to-teal-600 p-4 flex justify-between items-center text-white">
+        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-pills"></i> Kelola Kata Kunci / Daftar Obat</h3>
+        <button onclick="closePnDrugModal()" class="text-white hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-4 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
+        <p class="text-[11px] text-slate-500">Obat yang mengandung salah satu kata kunci di bawah (pisahkan dengan koma) akan otomatis masuk ke Laporan Narkotika / Psikotropika.</p>
+        <div>
+          <label class="block text-xs font-bold text-rose-700 mb-1">Kata Kunci NARKOTIKA</label>
+          <textarea id="txtNarkoKeys" rows="4" class="w-full p-2.5 text-xs border border-rose-200 rounded-lg bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-400 font-mono"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-purple-700 mb-1">Kata Kunci PSIKOTROPIKA</label>
+          <textarea id="txtPsikoKeys" rows="4" class="w-full p-2.5 text-xs border border-purple-200 rounded-lg bg-purple-50/40 focus:outline-none focus:ring-2 focus:ring-purple-400 font-mono"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button onclick="resetPnKeysDefault()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg">Reset Bawaan</button>
+          <button onclick="savePnDrugKeys()" class="px-4 py-1.5 text-xs font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow">Simpan & Hitung Ulang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3"></div>
 
-  <!-- Firebase Scripts -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAerGs2Tb7rhRJRzbWFN5jUfiL6cDTGgX8",
-      authDomain: "rekap-edelweiss.firebaseapp.com",
-      projectId: "rekap-edelweiss",
-      storageBucket: "rekap-edelweiss.firebasestorage.app",
-      messagingSenderId: "65630112521",
-      appId: "1:65630112521:web:8428e72dd5b789aac761d8"
-    };
-
-    let fbApp, auth, db;
-    let currentUser = null;
-
-    // Toast Notification System
-    window.showToast = function(message, type = 'success') {
-      const t = document.createElement('div');
-      t.className = `${type === 'success' ? 'bg-emerald-500' : 'bg-rose-500'} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 backdrop-blur-md bg-opacity-90 transition-all font-bold text-xs`;
-      t.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'} text-base"></i><span>${message}</span>`;
-      document.getElementById('toast-container').appendChild(t);
-      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
-    }
-
-    async function initFirebase() {
-      try {
-        fbApp = initializeApp(FIREBASE_CONFIG);
-        auth = getAuth(fbApp);
-        db = getFirestore(fbApp);
-        window.FS = { doc, setDoc, getDoc }; // Export for global use in saving
-        
-        onAuthStateChanged(auth, user => {
-          if (user) {
-            currentUser = user;
-            document.getElementById('login-section').classList.add('hidden');
-            document.getElementById('app-content').classList.remove('hidden');
-            document.getElementById('app-content').classList.add('flex');
-            loadFromCloud();
-          } else {
-            currentUser = null;
-            document.getElementById('login-section').classList.remove('hidden');
-            document.getElementById('app-content').classList.add('hidden');
-            document.getElementById('app-content').classList.remove('flex');
-          }
-        });
-
-        // Form Login Handler
-        document.getElementById('login-form').addEventListener('submit', async e => {
-          e.preventDefault();
-          const email = document.getElementById('login-email').value.trim();
-          const pass = document.getElementById('login-pass').value;
-          const btn = document.getElementById('btn-login');
-          const errBox = document.getElementById('login-error');
-          
-          btn.disabled = true; btn.innerHTML = 'Memproses... 🐾'; errBox.classList.add('hidden');
-          try {
-            await signInWithEmailAndPassword(auth, email, pass);
-            document.getElementById('login-pass').value = '';
-          } catch(err) {
-            errBox.innerText = 'Login gagal: ' + (err.code || 'Email/Password salah');
-            errBox.classList.remove('hidden');
-          } finally {
-            btn.disabled = false; btn.innerHTML = 'Gass in 🐾';
-          }
-        });
-
-        // Logout Handler (Global)
-        window.logout = async () => {
-          if(confirm('Yakin ingin keluar dari akun?')) {
-            await signOut(auth);
-          }
-        };
-
-      } catch (e) {
-        console.error('Firebase Error:', e);
-        showToast('Koneksi database gagal dimuat. Periksa internet.', 'error');
-      }
-    }
-
-    // Fungsi Simpan ke Cloud (hanya data matang hasil kalkulasi agar ringan)
-    window.saveToCloud = async function() {
-      if (!db || !currentUser || !window.FS) return;
-      try {
-        const docRef = window.FS.doc(db, 'lplpo_data', currentUser.uid);
-        const payload = {
-          calculatedLPLPO: window.calculatedLPLPO || [],
-          compareRows: window.compareRows || [],
-          state: {
-            month: document.getElementById('cmpMonth').value || '',
-            dupGroups: window.lplpoState.dupGroups || []
-          },
-          updatedAt: Date.now()
-        };
-        await window.FS.setDoc(docRef, payload);
-        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-check"></i> Tersimpan';
-        document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full shadow-inner';
-        showToast('Data berhasil disimpan ke Cloud ☁️');
-      } catch (e) {
-        console.error(e);
-        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-xmark"></i> Gagal Simpan';
-        document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-1 rounded-full shadow-inner';
-        showToast('Gagal menyimpan data ke Cloud', 'error');
-      }
-    };
-
-    // Fungsi Muat dari Cloud
-    async function loadFromCloud() {
-      if (!db || !currentUser || !window.FS) return;
-      document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memuat...';
-      try {
-        const docRef = window.FS.doc(db, 'lplpo_data', currentUser.uid);
-        const docSnap = await window.FS.getDoc(docRef);
-        
-        if (docSnap.exists()) {
-          const data = docSnap.data();
-          if (data.calculatedLPLPO && data.calculatedLPLPO.length > 0) {
-            window.calculatedLPLPO = data.calculatedLPLPO;
-            window.updateStatsAndRender(data.calculatedLPLPO);
-          }
-          if (data.compareRows && data.compareRows.length > 0) {
-            window.compareRows = data.compareRows;
-            window.lplpoState.dupGroups = data.state.dupGroups || [];
-            
-            // Setup Dropdown Month for visual persistence
-            const sel = document.getElementById('cmpMonth');
-            if(data.state.month) {
-              sel.innerHTML = `<option value="${data.state.month}">${data.state.month}</option>`;
-              sel.value = data.state.month;
-              sel.classList.remove('hidden');
-            }
-            
-            window.renderCompareUI(data.compareRows);
-          }
-          document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-check"></i> Tersimpan (Cloud)';
-          document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full shadow-inner';
-          showToast('Data terakhir berhasil dimuat dari Cloud ☁️');
-        } else {
-          document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud"></i> Cloud Kosong';
-          document.getElementById('cloud-status').className = 'text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-1 rounded-full shadow-inner';
-        }
-      } catch (e) {
-        console.error(e);
-        document.getElementById('cloud-status').innerHTML = '<i class="fa-solid fa-cloud-xmark"></i> Gagal Muat';
-        showToast('Gagal memuat data Cloud', 'error');
-      }
-    }
-
-    initFirebase();
-  </script>
-
-  <!-- ================= LPLPO Core Script ================= -->
+  <!-- ================= LPLPO Core Script (Dimuat lebih dulu agar state global selalu siap) ================= -->
   <script>
-    // Menyediakan referensi global agar bisa diakses oleh module script
-    window.rawFiles = { master: null, in: null, out: null, ret: null, h: null, sale: null, ws: null };
-    window.parsedData = { masterList: [], inMap: {}, outMap: {}, retMap: {}, hMap: {}, saleMap: {}, wsFisikMap: {}, wsRealMap: {} };
+    window.rawFiles = { master: null, dist: null, in: null, out: null, ret: null, h: null, sale: null, ws: null };
+    window.parsedData = {
+      masterList: [], inMap: {}, outMap: {}, retMap: {}, hMap: {}, saleMap: {}, wsFisikMap: {}, wsRealMap: {},
+      inGudangMap: {}, inLainMap: {}, outLainMap: {}, distDetails: {}, splitInRows: [], splitOutRows: []
+    };
+    window.distInspectorState = { headers: [], hRow: 0, manualCols: null };
     window.calculatedLPLPO = [];
+    window.psikoNarkoRows = [];
     window.lplpoState = { rowOffset: 0, dupGroups: [], rows: null, hRow: -1, nameCol: 2, kodeCol: 1, months: [], dupCount: 0, map: null };
     window.compareRows = [];
 
-    // UI Helpers LPLPO
-    function switchMode(mode) {
-      if(mode === 'multi') {
-        document.getElementById('panelMulti').classList.remove('hidden');
-        document.getElementById('panelSingle').classList.add('hidden');
-        document.getElementById('tabBtnMulti').className = "px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2";
-        document.getElementById('tabBtnSingle').className = "px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2";
-      } else {
-        document.getElementById('panelMulti').classList.add('hidden');
-        document.getElementById('panelSingle').classList.remove('hidden');
-        document.getElementById('tabBtnSingle').className = "px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2";
-        document.getElementById('tabBtnMulti').className = "px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2";
+    const DEFAULT_NARKO_KEYS = [
+      'FENTANYL', 'FENTANIL', 'DUROGESIC', 'ETANYL', 'MORFIN', 'MORPHINE', 'MORFIKAF', 'MST CONTINUS',
+      'PETHIDINE', 'PETIDIN', 'CODEINE', 'KODEIN', 'CODIKAF', 'CODIPRONT', 'CODITAM', 'SUFENTANIL',
+      'OXYCODONE', 'HYDROMORPHONE', 'METHADONE', 'BUPRENORPHINE', 'REMIFENTANIL'
+    ];
+    const DEFAULT_PSIKO_KEYS = [
+      'ALPRAZOLAM', 'XANAX', 'ALGANAX', 'ATIVAN', 'LORAZEPAM', 'MERLOPAM',
+      'DIAZEPAM', 'VALISANBE', 'STESOLID', 'VALIUM', 'CLOBAZAM', 'KLOBAZAM', 'FRISIUM', 'CLOFRITIS',
+      'MIDAZOLAM', 'MILOZ', 'SEDACUM', 'DORMICUM',
+      'PHENOBARBITAL', 'FENOBARBITAL', 'SIBITAL', 'LUMINAL',
+      'ZOLPIDEM', 'ESTAZOLAM', 'ESILGAN', 'BROMAZEPAM', 'LEXOTAN',
+      'CHLORDIAZEPOXIDE', 'BRAXIDIN', 'CLIDIAZ', 'CLIAD', 'CLONAZEPAM', 'CLONAVELL', 'RIKLONA', 'ANALSIC', 'ANALSICK'
+    ];
+    window.pnConfig = {
+      narkoKeys: [...DEFAULT_NARKO_KEYS],
+      psikoKeys: [...DEFAULT_PSIKO_KEYS],
+      exactList: []
+    };
+
+    // Helper Konversi Indeks Kolom ke Huruf Excel (0 -> A, 1 -> B, ...)
+    const colId = idx => {
+      let l = '', c = idx + 1;
+      while (c > 0) {
+        let t = (c - 1) % 26;
+        l = String.fromCharCode(65 + t) + l;
+        c = Math.floor((c - t) / 26);
       }
-    }
-    function switchSheet(n) {
-      document.getElementById('sheet1').classList.toggle('hidden', n !== 1);
-      document.getElementById('sheet2').classList.toggle('hidden', n !== 2);
-      document.getElementById('tabSheet1').className = 'sheet-tab' + (n === 1 ? ' sheet-tab-on' : '');
-      document.getElementById('tabSheet2').className = 'sheet-tab' + (n === 2 ? ' sheet-tab-on' : '');
-    }
+      return l;
+    };
 
     function cleanName(str) { return str ? String(str).trim().toUpperCase().replace(/\s+/g, ' ') : ""; }
 
-    // File Handlers
+    function inferSatuan(namaObat) {
+      const n = cleanName(namaObat);
+      if (n.includes('RECTAL') || n.includes('TUBE')) return 'TUBE';
+      if (n.includes('INJ') || n.includes('AMP')) return 'AMPUL';
+      if (n.includes('VIAL')) return 'VIAL';
+      if (n.includes('PATCH') || n.includes('TTS')) return 'PATCH';
+      if (n.includes('SYR') || n.includes('SIRUP') || n.includes('DROP') || n.includes('BOTOL')) return 'BOTOL';
+      if (n.includes('SUPP')) return 'SUPP';
+      if (n.includes('KAPS') || n.includes('CAPS')) return 'KAPSUL';
+      return 'TABLET';
+    }
+
+    function switchMode(mode) {
+      const isMulti = mode === 'multi';
+      document.getElementById('panelMulti').classList.toggle('hidden', !isMulti);
+      document.getElementById('panelSingle').classList.toggle('hidden', isMulti);
+      document.getElementById('tabBtnMulti').className = isMulti
+        ? "px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2"
+        : "px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2";
+      document.getElementById('tabBtnSingle').className = !isMulti
+        ? "px-4 py-2 text-sm font-semibold border-b-2 border-teal-600 text-teal-700 flex items-center gap-2"
+        : "px-4 py-2 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2";
+    }
+
+    function switchSheet(n) {
+      document.getElementById('sheet1').classList.toggle('hidden', n !== 1);
+      document.getElementById('sheet2').classList.toggle('hidden', n !== 2);
+      document.getElementById('sheet3').classList.toggle('hidden', n !== 3);
+      document.getElementById('tabSheet1').className = 'sheet-tab' + (n === 1 ? ' sheet-tab-on' : '');
+      document.getElementById('tabSheet2').className = 'sheet-tab' + (n === 2 ? ' sheet-tab-on' : '');
+      document.getElementById('tabSheet3').className = 'sheet-tab' + (n === 3 ? ' sheet-tab-on' : '');
+      if (n === 3) renderPsikoNarko();
+    }
+
+    function getKeywords(inputId, fallback) {
+      const raw = document.getElementById(inputId)?.value || fallback;
+      return raw.split(',').map(s => cleanName(s)).filter(Boolean);
+    }
+
+    function matchesAnyKeyword(text, keywords) {
+      const t = cleanName(text);
+      if (!t) return false;
+      return keywords.some(k => {
+        if (k.length <= 2) {
+          const re = new RegExp(`(^|[^A-Z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`);
+          return re.test(t);
+        }
+        return t.includes(k);
+      });
+    }
+
+    function sheetToExpandedRows(ws) {
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      const merges = ws['!merges'] || [];
+      if (!merges.length || !ws['!ref']) return rows;
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      const rOff = range.s.r, cOff = range.s.c;
+      merges.forEach(m => {
+        const sr = m.s.r - rOff, sc = m.s.c - cOff;
+        const er = m.e.r - rOff, ec = m.e.c - cOff;
+        const val = rows[sr] ? rows[sr][sc] : '';
+        if (val === '' || val === undefined || val === null) return;
+        for (let r = sr; r <= er; r++) {
+          if (!rows[r]) rows[r] = [];
+          for (let c = sc; c <= ec; c++) {
+            if (rows[r][c] === '' || rows[r][c] === undefined || rows[r][c] === null) {
+              rows[r][c] = val;
+            }
+          }
+        }
+      });
+      return rows;
+    }
+
     function handleSingleFileInput(event, type) {
       const file = event.target.files[0];
       if (!file) return;
@@ -599,12 +724,75 @@
         const badge = document.getElementById(`badge-${type}`);
         badge.className = "text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold shadow-inner";
         badge.innerHTML = '<i class="fa-solid fa-check"></i> Siap';
-        document.getElementById(`label-${type}`).innerText = file.name;
-        document.getElementById(`label-${type}`).className = "text-[11px] text-teal-700 font-bold mt-1.5 truncate";
+        const lbl = document.getElementById(`label-${type}`);
+        lbl.innerText = file.name;
+        lbl.className = "text-[11px] text-teal-700 font-bold mt-1.5 truncate";
+
+        if (type === 'dist') {
+          window.distInspectorState.manualCols = null;
+          refreshDistPreview(false);
+        }
       };
       reader.readAsArrayBuffer(file);
     }
-    
+
+    function populateDistColumnSelects(headers, detected) {
+      if (!detected) return;
+      const ids = [
+        ['distColName', detected.nameCol],
+        ['distColQty', detected.qtyCol],
+        ['distColAsal', detected.asalCol],
+        ['distColTujuan', detected.tujuanCol],
+        ['distColType', detected.typeCol],
+        ['distColStatus', detected.statusCol]
+      ];
+      ids.forEach(([id, selVal]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let opts = `<option value="-1">-- Tidak Ada --</option>`;
+        headers.forEach((h, idx) => {
+          const label = h ? `${colId(idx)}: ${h}` : `${colId(idx)}: (Kosong)`;
+          opts += `<option value="${idx}" ${idx === selVal ? 'selected' : ''}>${label}</option>`;
+        });
+        el.innerHTML = opts;
+      });
+    }
+
+    function refreshDistPreview(fromManualSelect = false) {
+      if (!window.rawFiles.dist) return;
+      if (fromManualSelect) {
+        window.distInspectorState.manualCols = {
+          nameCol: parseInt(document.getElementById('distColName').value, 10),
+          qtyCol: parseInt(document.getElementById('distColQty').value, 10),
+          asalCol: parseInt(document.getElementById('distColAsal').value, 10),
+          tujuanCol: parseInt(document.getElementById('distColTujuan').value, 10),
+          typeCol: parseInt(document.getElementById('distColType').value, 10),
+          statusCol: parseInt(document.getElementById('distColStatus').value, 10)
+        };
+      }
+      const res = parseDistributionWorkbook(window.rawFiles.dist, true);
+      if (!fromManualSelect && res.headers.length) {
+        populateDistColumnSelects(res.headers, res.detectedCols);
+      }
+      document.getElementById('distInspector').classList.remove('hidden');
+      document.getElementById('distSummaryBadge').innerText = `IN: ${res.inCount} (Gudang ${res.inGudangCount}, Depo Lain ${res.inLainCount}) | OUT: ${res.outCount} | Lewati: ${res.skippedCount}`;
+      document.getElementById('label-dist').innerText = `Terbaca → IN: ${res.inCount} baris (${res.totalInQty} pcs) | OUT: ${res.outCount} baris (${res.totalOutQty} pcs)`;
+
+      const unitsAsal = Array.from(res.uniqueAsal).slice(0, 12).join(', ') || '-';
+      const unitsTujuan = Array.from(res.uniqueTujuan).slice(0, 12).join(', ') || '-';
+      document.getElementById('distUnitsInfo').innerHTML = `
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          <span><b>Total Qty Masuk (IN):</b> <span class="text-emerald-700 font-extrabold">${res.totalInQty}</span> (Gudang: ${res.totalInGudangQty}, Depo Lain: ${res.totalInLainQty})</span>
+          <span><b>Total Qty Keluar (OUT):</b> <span class="text-amber-700 font-extrabold">${res.totalOutQty}</span></span>
+          <span><b>Diabaikan (Batal/Bukan Depo RI):</b> <span class="text-slate-500 font-bold">${res.skippedCount} baris</span></span>
+        </div>
+        <div class="mt-1.5 text-[10px] text-slate-600">
+          <b>Unit Asal Terdeteksi:</b> ${unitsAsal}<br>
+          <b>Unit Tujuan Terdeteksi:</b> ${unitsTujuan}
+        </div>
+      `;
+    }
+
     function handleSingleFilePackage(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -617,6 +805,7 @@
           const singleWb = { SheetNames: [sheetName], Sheets: { [sheetName]: wb.Sheets[sheetName] } };
           if (sUpper.includes('SO') && !sUpper.includes('LPLPO')) window.rawFiles.master = singleWb;
           else if (sUpper.includes('MASTER') || sUpper.includes('STOK')) window.rawFiles.master = singleWb;
+          else if (sUpper.includes('DIST')) window.rawFiles.dist = singleWb;
           else if (sUpper === 'IN') window.rawFiles.in = singleWb;
           else if (sUpper === 'O' || sUpper === 'OUT') window.rawFiles.out = singleWb;
           else if (sUpper === 'RET') window.rawFiles.ret = singleWb;
@@ -629,7 +818,239 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // Extraction Engine
+    function detectDistributionColumns(rows) {
+      let nameCol = -1, qtyCol = -1, qtyDimintaCol = -1, inQtyCol = -1, outQtyCol = -1;
+      let asalCol = -1, tujuanCol = -1, typeCol = -1, statusCol = -1, unitCol = -1;
+      let hRow = 0, startRow = 0;
+
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+        const r = rows[i] || [];
+        const nonEmpty = r.filter(c => c !== undefined && c !== null && String(c).trim() !== '').length;
+        if (nonEmpty < 2) continue;
+
+        let tName = -1, tQty = -1, tQtyDiminta = -1, tInQty = -1, tOutQty = -1;
+        let tAsal = -1, tTujuan = -1, tType = -1, tStatus = -1, tUnit = -1;
+
+        for (let j = 0; j < r.length; j++) {
+          const v = String(r[j] || '').trim().toLowerCase().replace(/\s+/g, ' ');
+          if (!v) continue;
+
+          if (tName === -1 && (v === 'nama' || v.includes('nama barang') || v.includes('nama obat') || v === 'obat' || v === 'barang' || v === 'item' || v === 'produk' || v.includes('nama item'))) {
+            tName = j;
+          }
+          if (tInQty === -1 && (v === 'masuk' || v === 'in' || v.includes('stok masuk') || v.includes('jml masuk') || v.includes('jumlah masuk'))) {
+            tInQty = j;
+          }
+          if (tOutQty === -1 && (v === 'keluar' || v === 'out' || v.includes('stok keluar') || v.includes('jml keluar') || v.includes('jumlah keluar'))) {
+            tOutQty = j;
+          }
+          const isMoney = v.includes('harga') || v.includes('subtotal') || v.includes('nilai') || v.includes('rp') || v.includes('total harga') || v.includes('diskon');
+          if (!isMoney) {
+            if (v.includes('dikirim') || v.includes('diterima') || v.includes('jumlah kirim') || v.includes('jumlah terima') || v.includes('realisasi') || v === 'qty' || v === 'jumlah' || v === 'jml' || v === 'kuantitas') {
+              if (tQty === -1 || v.includes('dikirim') || v.includes('diterima')) tQty = j;
+            } else if (v.includes('diminta') || v.includes('minta')) {
+              tQtyDiminta = j;
+            }
+          }
+          if (tAsal === -1 && (v.includes('asal') || v.includes('dari') || v.includes('pengirim') || v.includes('sumber'))) {
+            tAsal = j;
+          }
+          if (tTujuan === -1 && (v.includes('tujuan') || v === 'ke' || v.includes('penerima') || v.includes('kepada'))) {
+            tTujuan = j;
+          }
+          if (tType === -1 && (v.includes('jenis') || v.includes('tipe') || v.includes('mutasi') || v === 'arah' || v === 'kategori')) {
+            tType = j;
+          }
+          if (tStatus === -1 && v.includes('status')) {
+            tStatus = j;
+          }
+          if (tUnit === -1 && (v.includes('depo') || v.includes('farmasi') || v.includes('unit') || v.includes('gudang') || v.includes('ruangan') || v.includes('lokasi'))) {
+            if (j !== tAsal && j !== tTujuan) tUnit = j;
+          }
+        }
+
+        if (tName !== -1 && (tQty !== -1 || tQtyDiminta !== -1 || tInQty !== -1 || tOutQty !== -1)) {
+          nameCol = tName;
+          qtyCol = tQty !== -1 ? tQty : tQtyDiminta;
+          inQtyCol = tInQty; outQtyCol = tOutQty;
+          asalCol = tAsal; tujuanCol = tTujuan;
+          typeCol = tType; statusCol = tStatus; unitCol = tUnit;
+          hRow = i; startRow = i + 1;
+          break;
+        }
+      }
+
+      if (nameCol === -1) nameCol = 1;
+      if (qtyCol === -1 && inQtyCol === -1 && outQtyCol === -1) qtyCol = 2;
+      const headers = (rows[hRow] || []).map(c => String(c || '').trim());
+      return { nameCol, qtyCol, inQtyCol, outQtyCol, asalCol, tujuanCol, typeCol, statusCol, unitCol, hRow, startRow, headers };
+    }
+
+    function parseDistributionWorkbook(wb, previewOnly = false) {
+      const depoKeys = getKeywords('cfgDepoKey', 'RAWAT INAP, DEPO RI, RANAP, FARMASI RI, RI');
+      const gudangKeys = getKeywords('cfgGudangKey', 'GUDANG, IFRS, LOGISTIK, PBF, FARMASI PUSAT');
+
+      let inCount = 0, inGudangCount = 0, inLainCount = 0, outCount = 0, skippedCount = 0;
+      let totalInQty = 0, totalInGudangQty = 0, totalInLainQty = 0, totalOutQty = 0;
+      const uniqueAsal = new Set(), uniqueTujuan = new Set();
+      let firstHeaders = [], firstDetectedCols = null;
+
+      const recordEntry = (direction, namaRaw, qty, sumberUnit, tujuanUnit) => {
+        const n = cleanName(namaRaw);
+        if (!n || isNaN(qty) || qty === 0) return;
+        const absQty = Math.abs(qty);
+
+        if (direction === 'IN') {
+          inCount++;
+          totalInQty += absQty;
+          const isFromGudang = !sumberUnit || matchesAnyKeyword(sumberUnit, gudangKeys);
+          if (isFromGudang) { inGudangCount++; totalInGudangQty += absQty; }
+          else { inLainCount++; totalInLainQty += absQty; }
+          if (previewOnly) return;
+
+          window.parsedData.inMap[n] = (window.parsedData.inMap[n] || 0) + absQty;
+          if (isFromGudang) {
+            window.parsedData.inGudangMap[n] = (window.parsedData.inGudangMap[n] || 0) + absQty;
+          } else {
+            window.parsedData.inLainMap[n] = (window.parsedData.inLainMap[n] || 0) + absQty;
+          }
+          window.parsedData.splitInRows.push([sumberUnit || 'GUDANG', namaRaw, absQty, tujuanUnit || 'DEPO RI']);
+          if (!window.parsedData.distDetails[n]) window.parsedData.distDetails[n] = { inGudang: [], inLain: [], outLain: [] };
+          (isFromGudang ? window.parsedData.distDetails[n].inGudang : window.parsedData.distDetails[n].inLain).push(`${sumberUnit || 'Gudang'}: ${absQty}`);
+        } else if (direction === 'OUT') {
+          outCount++;
+          totalOutQty += absQty;
+          if (previewOnly) return;
+
+          window.parsedData.outMap[n] = (window.parsedData.outMap[n] || 0) + absQty;
+          window.parsedData.outLainMap[n] = (window.parsedData.outLainMap[n] || 0) + absQty;
+          window.parsedData.splitOutRows.push([sumberUnit || 'DEPO RI', namaRaw, absQty, tujuanUnit || 'DEPO LAIN']);
+          if (!window.parsedData.distDetails[n]) window.parsedData.distDetails[n] = { inGudang: [], inLain: [], outLain: [] };
+          window.parsedData.distDetails[n].outLain.push(`${tujuanUnit || 'Depo Lain'}: ${absQty}`);
+        }
+      };
+
+      const sheetNames = wb.SheetNames || [];
+      sheetNames.forEach((sName, sIdx) => {
+        const rows = sheetToExpandedRows(wb.Sheets[sName]);
+        if (!rows || !rows.length) return;
+
+        let cols = detectDistributionColumns(rows);
+        if (sIdx === 0) {
+          firstHeaders = cols.headers;
+          firstDetectedCols = { ...cols };
+          if (window.distInspectorState.manualCols) {
+            cols = { ...cols, ...window.distInspectorState.manualCols };
+          }
+        }
+
+        const { nameCol, qtyCol, inQtyCol, outQtyCol, asalCol, tujuanCol, typeCol, statusCol, unitCol, startRow } = cols;
+        const sUpper = sName.toUpperCase();
+        const sheetIsIn = sUpper === 'IN' || sUpper.includes('MASUK') || sUpper.includes('TERIMA');
+        const sheetIsOut = sUpper === 'OUT' || sUpper === 'O' || sUpper.includes('KELUAR') || sUpper.includes('KIRIM');
+
+        let sectionDir = '';
+        let lastAsal = '', lastTujuan = '', lastType = '', lastStatus = '';
+
+        for (let i = startRow; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r) continue;
+
+          const rowJoined = r.map(c => cleanName(c)).filter(Boolean).join(' ');
+          if (!rowJoined) continue;
+          const nonEmptyCount = r.filter(c => c !== '' && c !== null && c !== undefined).length;
+          if (nonEmptyCount <= 2) {
+            if (rowJoined.includes('DISTRIBUSI MASUK') || rowJoined.includes('STOK MASUK') || rowJoined.includes('BARANG MASUK')) { sectionDir = 'IN'; continue; }
+            if (rowJoined.includes('DISTRIBUSI KELUAR') || rowJoined.includes('STOK KELUAR') || rowJoined.includes('BARANG KELUAR')) { sectionDir = 'OUT'; continue; }
+          }
+
+          if (nameCol === -1 || !r[nameCol]) continue;
+          const namaRaw = String(r[nameCol]).trim();
+          const namaClean = cleanName(namaRaw);
+          if (!namaClean || namaClean === 'TOTAL' || namaClean === 'GRAND TOTAL' || namaClean === 'SUBTOTAL' || namaClean.includes('NAMA BARANG') || namaClean.includes('NAMA OBAT')) continue;
+
+          const rawAsal = asalCol !== -1 ? String(r[asalCol] || '').trim() : '';
+          const rawTujuan = tujuanCol !== -1 ? String(r[tujuanCol] || '').trim() : '';
+          const rawType = typeCol !== -1 ? cleanName(r[typeCol]) : '';
+          const rawStatus = statusCol !== -1 ? cleanName(r[statusCol]) : '';
+          const unitStr = unitCol !== -1 ? String(r[unitCol] || '').trim() : '';
+
+          if (rawAsal) lastAsal = rawAsal;
+          if (rawTujuan) lastTujuan = rawTujuan;
+          if (rawType) lastType = rawType;
+          if (rawStatus) lastStatus = rawStatus;
+
+          const asalStr = rawAsal || lastAsal;
+          const tujuanStr = rawTujuan || lastTujuan;
+          const typeStr = rawType || lastType;
+          const statusStr = rawStatus || lastStatus;
+
+          if (asalStr) uniqueAsal.add(asalStr);
+          if (tujuanStr) uniqueTujuan.add(tujuanStr);
+
+          if (statusStr && (statusStr.includes('BATAL') || statusStr.includes('TOLAK') || statusStr.includes('CANCEL') || statusStr.includes('DRAFT'))) {
+            skippedCount++;
+            continue;
+          }
+
+          if ((inQtyCol !== -1 || outQtyCol !== -1) && !window.distInspectorState.manualCols) {
+            const qIn = inQtyCol !== -1 ? parseFloat(r[inQtyCol]) : 0;
+            const qOut = outQtyCol !== -1 ? parseFloat(r[outQtyCol]) : 0;
+            if (!isNaN(qIn) && qIn !== 0) recordEntry('IN', namaRaw, qIn, asalStr || unitStr, tujuanStr || 'DEPO RI');
+            if (!isNaN(qOut) && qOut !== 0) recordEntry('OUT', namaRaw, qOut, asalStr || 'DEPO RI', tujuanStr || unitStr);
+            continue;
+          }
+
+          const qty = qtyCol !== -1 ? parseFloat(String(r[qtyCol]).replace(',', '.')) : NaN;
+          if (isNaN(qty) || qty === 0) continue;
+
+          let dir = sectionDir;
+
+          if (!dir && typeStr) {
+            if (typeStr === 'IN' || typeStr === 'MASUK' || typeStr.includes('DISTRIBUSI MASUK') || typeStr.includes('STOK MASUK') || typeStr.includes('TERIMA MASUK')) {
+              dir = 'IN';
+            } else if (typeStr === 'OUT' || typeStr === 'KELUAR' || typeStr.includes('DISTRIBUSI KELUAR') || typeStr.includes('STOK KELUAR')) {
+              dir = 'OUT';
+            }
+          }
+
+          if (!dir && (asalStr || tujuanStr)) {
+            const asalIsMe = matchesAnyKeyword(asalStr, depoKeys);
+            const tujuanIsMe = matchesAnyKeyword(tujuanStr, depoKeys);
+            if (tujuanIsMe && !asalIsMe) {
+              dir = 'IN';
+            } else if (asalIsMe && !tujuanIsMe) {
+              dir = 'OUT';
+            } else if (asalStr && tujuanStr && !asalIsMe && !tujuanIsMe) {
+              skippedCount++;
+              continue;
+            }
+          }
+
+          if (!dir) {
+            if (sheetIsIn) dir = 'IN';
+            else if (sheetIsOut) dir = 'OUT';
+            else if (typeStr && (typeStr.includes('TERIMA') || typeStr.includes('MASUK'))) dir = 'IN';
+            else if (typeStr && typeStr.includes('KELUAR')) dir = 'OUT';
+            else if (qty < 0) dir = 'OUT';
+            else dir = 'IN';
+          }
+
+          if (dir === 'IN') {
+            recordEntry('IN', namaRaw, qty, asalStr || unitStr, tujuanStr || 'DEPO RI');
+          } else {
+            recordEntry('OUT', namaRaw, qty, asalStr || 'DEPO RI', tujuanStr || unitStr);
+          }
+        }
+      });
+
+      return {
+        inCount, inGudangCount, inLainCount, outCount, skippedCount,
+        totalInQty, totalInGudangQty, totalInLainQty, totalOutQty,
+        uniqueAsal, uniqueTujuan, headers: firstHeaders, detectedCols: firstDetectedCols
+      };
+    }
+
     function accumulateQuantity(wb, targetMap, nameKeys, qtyKeys) {
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
       let nameCol = -1, qtyCol = -1, startRow = 0;
@@ -674,42 +1095,372 @@
     }
 
     function executeMultiProcess() {
-      if (!window.rawFiles.master || !window.rawFiles.ws) return alert("Mohon unggah file Stok Awal dan file Worksheet!");
-      window.parsedData = { masterList: [], inMap: {}, outMap: {}, retMap: {}, hMap: {}, saleMap: {}, wsFisikMap: {}, wsRealMap: {} };
-      
+      if (!window.rawFiles.master || !window.rawFiles.ws) {
+        if (window.showToast) window.showToast("Mohon unggah file Stok Awal dan file Worksheet!", "error");
+        return;
+      }
+      window.parsedData = {
+        masterList: [], inMap: {}, outMap: {}, retMap: {}, hMap: {}, saleMap: {}, wsFisikMap: {}, wsRealMap: {},
+        inGudangMap: {}, inLainMap: {}, outLainMap: {}, distDetails: {}, splitInRows: [], splitOutRows: []
+      };
+
       const wsMaster = window.rawFiles.master.Sheets[window.rawFiles.master.SheetNames[0]];
       const mRows = XLSX.utils.sheet_to_json(wsMaster, { header: 1 });
       let hIdx = 0;
-      for (let i=0; i<Math.min(mRows.length, 10); i++) if (mRows[i] && mRows[i].some(c => String(c).toLowerCase().includes('nama'))) { hIdx = i; break; }
+      for (let i = 0; i < Math.min(mRows.length, 10); i++) if (mRows[i] && mRows[i].some(c => String(c).toLowerCase().includes('nama'))) { hIdx = i; break; }
       for (let i = hIdx + 1; i < mRows.length; i++) {
         if (!mRows[i] || !mRows[i][1]) continue;
-        window.parsedData.masterList.push({ kode: mRows[i][0]||'', nama: String(mRows[i][1]).trim(), cleanNama: cleanName(mRows[i][1]), stokAwal: parseFloat(mRows[i][2])||0 });
+        window.parsedData.masterList.push({ kode: mRows[i][0] || '', nama: String(mRows[i][1]).trim(), cleanNama: cleanName(mRows[i][1]), stokAwal: parseFloat(mRows[i][2]) || 0 });
       }
 
-      if (window.rawFiles.in) accumulateQuantity(window.rawFiles.in, window.parsedData.inMap, ['nama barang','nama obat'], ['jumlah','qty']);
-      if (window.rawFiles.out) accumulateQuantity(window.rawFiles.out, window.parsedData.outMap, ['nama barang','nama obat'], ['jumlah','qty']);
-      if (window.rawFiles.ret) accumulateQuantity(window.rawFiles.ret, window.parsedData.retMap, ['nama obat','nama barang'], ['jumlah retur']);
-      if (window.rawFiles.h) accumulateQuantity(window.rawFiles.h, window.parsedData.hMap, ['nama obat','nama barang'], ['jumlah retur','jumlah']);
-      if (window.rawFiles.sale) accumulateQuantity(window.rawFiles.sale, window.parsedData.saleMap, ['nama produk','nama barang'], ['qty','jumlah']);
+      if (window.rawFiles.dist) {
+        parseDistributionWorkbook(window.rawFiles.dist, false);
+      } else {
+        if (window.rawFiles.in) {
+          accumulateQuantity(window.rawFiles.in, window.parsedData.inMap, ['nama barang', 'nama obat'], ['jumlah', 'qty']);
+          Object.keys(window.parsedData.inMap).forEach(k => { window.parsedData.inGudangMap[k] = window.parsedData.inMap[k]; });
+        }
+        if (window.rawFiles.out) {
+          accumulateQuantity(window.rawFiles.out, window.parsedData.outMap, ['nama barang', 'nama obat'], ['jumlah', 'qty']);
+          Object.keys(window.parsedData.outMap).forEach(k => { window.parsedData.outLainMap[k] = window.parsedData.outMap[k]; });
+        }
+      }
+
+      if (window.rawFiles.ret) accumulateQuantity(window.rawFiles.ret, window.parsedData.retMap, ['nama obat', 'nama barang'], ['jumlah retur']);
+      if (window.rawFiles.h) accumulateQuantity(window.rawFiles.h, window.parsedData.hMap, ['nama obat', 'nama barang'], ['jumlah retur', 'jumlah']);
+      if (window.rawFiles.sale) accumulateQuantity(window.rawFiles.sale, window.parsedData.saleMap, ['nama produk', 'nama barang'], ['qty', 'jumlah']);
       if (window.rawFiles.ws) accumulateWorksheet(window.rawFiles.ws, window.parsedData.wsFisikMap, window.parsedData.wsRealMap);
 
       window.calculatedLPLPO = [];
       window.parsedData.masterList.forEach(item => {
         const k = item.cleanNama, aw = item.stokAwal;
-        const re=window.parsedData.retMap[k]||0, hi=window.parsedData.hMap[k]||0, ma=window.parsedData.inMap[k]||0, ou=window.parsedData.outMap[k]||0, sa=window.parsedData.saleMap[k]||0;
-        const wsF = window.parsedData.wsFisikMap[k]||0, wsR = window.parsedData.wsRealMap[k]!==undefined ? window.parsedData.wsRealMap[k] : 0;
+        const re = window.parsedData.retMap[k] || 0, hi = window.parsedData.hMap[k] || 0, ma = window.parsedData.inMap[k] || 0, ou = window.parsedData.outMap[k] || 0, sa = window.parsedData.saleMap[k] || 0;
+        const inGudang = window.parsedData.inGudangMap[k] || 0;
+        const inLain = window.parsedData.inLainMap[k] || 0;
+        const outLain = window.parsedData.outLainMap[k] || 0;
+        const wsF = window.parsedData.wsFisikMap[k] || 0, wsR = window.parsedData.wsRealMap[k] !== undefined ? window.parsedData.wsRealMap[k] : 0;
         const sisa = aw + re + hi + ma - ou - sa;
-        window.calculatedLPLPO.push({ kode: item.kode, nama: item.nama, awal: aw, ret: re, h: hi, in: ma, out: ou, sale: sa, sisa: sisa, worksheet: wsF, selisihFisik: sisa - wsF, real: wsR, selisihReal: wsR - sisa });
+        window.calculatedLPLPO.push({
+          kode: item.kode, nama: item.nama, awal: aw, ret: re, h: hi, in: ma, out: ou, sale: sa,
+          inGudang, inLain, outLain,
+          sisa: sisa, worksheet: wsF, selisihFisik: sisa - wsF, real: wsR, selisihReal: wsR - sisa
+        });
       });
 
       window.updateStatsAndRender(window.calculatedLPLPO);
-      if(window.saveToCloud) window.saveToCloud(); // Auto save
+      window.buildPsikoNarkoData();
+      window.renderPsikoNarko();
+      if (window.saveToCloud) window.saveToCloud();
     }
 
-    // Global Updater Render
+    // ================= PSIKOTROPIKA & NARKOTIKA =================
+    function classifyPsikoNarko(namaObat) {
+      const n = cleanName(namaObat);
+      if (!n) return null;
+      if (window.pnConfig.exactList && window.pnConfig.exactList.length > 0) {
+        const found = window.pnConfig.exactList.find(x => n === x.cleanNama || n.includes(x.cleanNama) || x.cleanNama.includes(n));
+        if (found) return found.golongan;
+      }
+      if (window.pnConfig.narkoKeys.some(k => k && n.includes(cleanName(k)))) return 'NARKOTIKA';
+      if (window.pnConfig.psikoKeys.some(k => k && n.includes(cleanName(k)))) return 'PSIKOTROPIKA';
+      return null;
+    }
+
+    window.buildPsikoNarkoData = function() {
+      const rows = [];
+      (window.calculatedLPLPO || []).forEach(it => {
+        const gol = classifyPsikoNarko(it.nama);
+        if (!gol) return;
+        const terimaGudang = (it.inGudang !== undefined ? it.inGudang : it.in) + (it.h || 0);
+        const terimaLain = it.inLain || 0;
+        const ret = it.ret || 0;
+        const keluarResep = it.sale || 0;
+        const keluarLain = it.outLain !== undefined ? it.outLain : (it.out || 0);
+        const stokAkhir = (it.awal || 0) + ret + terimaLain + terimaGudang - keluarLain - keluarResep;
+        const fisik = it.worksheet || 0;
+        const selisih = fisik - stokAkhir;
+        rows.push({
+          kode: it.kode || '', nama: it.nama, golongan: gol, satuan: inferSatuan(it.nama),
+          awal: it.awal || 0, terimaGudang, terimaLain, ret,
+          keluarResep, keluarLain, stokAkhir, fisik, selisih
+        });
+      });
+      rows.sort((a, b) => a.golongan.localeCompare(b.golongan) || a.nama.localeCompare(b.nama));
+      window.psikoNarkoRows = rows;
+    };
+
+    window.renderPsikoNarko = function() {
+      const tbody = document.getElementById('pnBody');
+      if (!tbody) return;
+      const q = (document.getElementById('pnSearch')?.value || '').toLowerCase();
+      const gol = document.getElementById('pnFilterGol')?.value || 'all';
+      const onlyActive = document.getElementById('pnOnlyActive')?.checked || false;
+
+      const all = window.psikoNarkoRows || [];
+      document.getElementById('pnStatTotal').innerText = all.length;
+      document.getElementById('pnStatNarko').innerText = all.filter(x => x.golongan === 'NARKOTIKA').length;
+      document.getElementById('pnStatPsiko').innerText = all.filter(x => x.golongan === 'PSIKOTROPIKA').length;
+      document.getElementById('pnStatDiff').innerText = all.filter(x => x.selisih !== 0).length;
+
+      const filtered = all.filter(r => {
+        if (gol !== 'all' && r.golongan !== gol) return false;
+        if (onlyActive && r.awal === 0 && r.ret === 0 && r.terimaGudang === 0 && r.terimaLain === 0 && r.keluarResep === 0 && r.keluarLain === 0 && r.fisik === 0) return false;
+        if (q && !r.nama.toLowerCase().includes(q) && !String(r.kode).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map((r, idx) => {
+        const golBadge = r.golongan === 'NARKOTIKA'
+          ? 'bg-rose-100 text-rose-800 border border-rose-200'
+          : 'bg-purple-100 text-purple-800 border border-purple-200';
+        const diffCls = r.selisih === 0 ? 'text-emerald-700 bg-emerald-50' : (r.selisih < 0 ? 'text-rose-700 bg-rose-100 font-bold' : 'text-blue-700 bg-blue-100 font-bold');
+        return `<tr class="hover:bg-purple-50/40 transition border-b border-slate-100">
+          <td class="py-2 px-3 text-slate-400 font-mono text-[11px] text-center border-r border-slate-100">${idx + 1}</td>
+          <td class="py-2 px-3 font-bold text-slate-800 border-r border-slate-100">${r.nama}</td>
+          <td class="py-2 px-3 text-center border-r border-slate-100"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${golBadge}">${r.golongan}</span></td>
+          <td class="py-2 px-3 text-center text-[11px] text-slate-500 border-r border-slate-100">${r.satuan || inferSatuan(r.nama)}</td>
+          <td class="py-2 px-3 text-right font-mono border-r border-slate-100">${r.awal}</td>
+          <td class="py-2 px-3 text-right font-mono text-blue-700 bg-emerald-50/20">${r.ret || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold text-emerald-700 bg-emerald-50/40" title="Dari Depo Lain">${r.terimaLain || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-emerald-900 bg-emerald-50/60 border-r border-emerald-100">${r.terimaGudang || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold text-rose-700 bg-rose-50/40" title="Ke Depo Lain">${r.keluarLain || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-rose-900 bg-rose-50/60 border-r border-rose-100">${r.keluarResep || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold bg-teal-50/70 text-teal-900 border-r border-slate-100">${r.stokAkhir}</td>
+          <td class="py-2 px-3 text-right font-mono font-bold bg-slate-100/70 text-slate-800 border-r border-slate-100">${r.fisik}</td>
+          <td class="py-2 px-3 text-right font-mono ${diffCls}">${r.selisih}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="13" class="py-10 text-center text-slate-400 font-bold">😺 Belum ada data obat Psikotropika/Narkotika. Silakan proses LPLPO di Tab 1 terlebih dahulu.</td></tr>';
+    };
+
+    function handlePnMasterFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const exactList = [];
+        const seen = new Set();
+
+        wb.SheetNames.forEach(sName => {
+          const sUpper = sName.toUpperCase();
+          let defaultGol = sUpper.includes('NARKO') ? 'NARKOTIKA' : (sUpper.includes('PSIKO') ? 'PSIKOTROPIKA' : '');
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1 });
+          let nameCol = -1, startRow = 0;
+
+          for (let i = 0; i < Math.min(rows.length, 20); i++) {
+            const r = rows[i] || [];
+            for (let j = 0; j < r.length; j++) {
+              const v = cleanName(r[j]);
+              if (v.includes('NAMA OBAT') || v.includes('NAMA BARANG') || v.includes('NAMA SEDIAAN')) { nameCol = j; startRow = i + 1; break; }
+            }
+            if (nameCol !== -1) break;
+          }
+          if (nameCol === -1) nameCol = 1;
+
+          let currentGol = defaultGol || 'PSIKOTROPIKA';
+          for (let i = startRow; i < rows.length; i++) {
+            const r = rows[i] || [];
+            const rowText = r.map(c => cleanName(c)).join(' ');
+            if (rowText.includes('NARKOTIK') && !r[nameCol + 1]) { currentGol = 'NARKOTIKA'; continue; }
+            if (rowText.includes('PSIKOTROPIK') && !r[nameCol + 1]) { currentGol = 'PSIKOTROPIKA'; continue; }
+
+            const nm = String(r[nameCol] || '').trim();
+            const cn = cleanName(nm);
+            if (!cn || cn.length < 3 || !isNaN(Number(cn)) || cn.includes('TOTAL') || cn.includes('JUMLAH') || cn.includes('NAMA OBAT') || cn.includes('NAMA BARANG') || cn.includes('LEMBAR RESEP') || cn.includes('MENGETAHUI') || cn.includes('KEPALA') || cn.includes('APOTEKER') || cn.includes('PENANGGUNG JAWAB')) continue;
+            if (!seen.has(cn)) {
+              seen.add(cn);
+              let finalGol = currentGol;
+              if (!defaultGol) {
+                if (DEFAULT_NARKO_KEYS.some(k => cn.includes(k))) finalGol = 'NARKOTIKA';
+                else if (DEFAULT_PSIKO_KEYS.some(k => cn.includes(k))) finalGol = 'PSIKOTROPIKA';
+              }
+              exactList.push({ nama: nm, cleanNama: cn, golongan: finalGol });
+            }
+          }
+        });
+
+        if (exactList.length > 0) {
+          window.pnConfig.exactList = exactList;
+          document.getElementById('pnMasterLabel').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Berhasil mengimpor <b>${exactList.length} obat</b> dari <b>${file.name}</b>.`;
+          window.buildPsikoNarkoData();
+          window.renderPsikoNarko();
+          if (window.saveToCloud) window.saveToCloud();
+          if (window.showToast) window.showToast(`Berhasil import ${exactList.length} obat dari ${file.name}!`);
+        } else {
+          if (window.showToast) window.showToast('Tidak ditemukan daftar nama obat di file Excel tersebut.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function openPnDrugModal() {
+      document.getElementById('txtNarkoKeys').value = window.pnConfig.narkoKeys.join(', ');
+      document.getElementById('txtPsikoKeys').value = window.pnConfig.psikoKeys.join(', ');
+      document.getElementById('pnDrugModal').classList.remove('hidden');
+    }
+    function closePnDrugModal() { document.getElementById('pnDrugModal').classList.add('hidden'); }
+    function resetPnKeysDefault() {
+      document.getElementById('txtNarkoKeys').value = DEFAULT_NARKO_KEYS.join(', ');
+      document.getElementById('txtPsikoKeys').value = DEFAULT_PSIKO_KEYS.join(', ');
+    }
+    function savePnDrugKeys() {
+      window.pnConfig.narkoKeys = document.getElementById('txtNarkoKeys').value.split(',').map(s => cleanName(s)).filter(Boolean);
+      window.pnConfig.psikoKeys = document.getElementById('txtPsikoKeys').value.split(',').map(s => cleanName(s)).filter(Boolean);
+      window.pnConfig.exactList = [];
+      closePnDrugModal();
+      window.buildPsikoNarkoData();
+      window.renderPsikoNarko();
+      if (window.saveToCloud) window.saveToCloud();
+      if (window.showToast) window.showToast('Daftar kata kunci Narkotika & Psikotropika diperbarui!');
+    }
+
+    function exportPsikoNarkoExcel() {
+      if (!window.psikoNarkoRows || !window.psikoNarkoRows.length) {
+        if (window.showToast) window.showToast('Data Laporan Psikotropik & Narkotik masih kosong!', 'error');
+        return;
+      }
+
+      const bulan = (document.getElementById('pnBulan')?.value || 'NOVEMBER 2026').trim().toUpperCase();
+      const pj = (document.getElementById('pnPj')?.value || 'Devi, Apt.').trim();
+      const formNo = (document.getElementById('pnFormNo')?.value || 'N.105').trim();
+      const lembar = (document.getElementById('pnLembar')?.value || 'I').trim();
+
+      const narkoList = window.psikoNarkoRows.filter(x => x.golongan === 'NARKOTIKA');
+      const psikoList = window.psikoNarkoRows.filter(x => x.golongan === 'PSIKOTROPIKA');
+
+      const ws = {};
+      const merges = [];
+      let rowIdx = 0;
+
+      const thinBorder = {
+        top: { style: 'thin', color: { rgb: '000000' } },
+        bottom: { style: 'thin', color: { rgb: '000000' } },
+        left: { style: 'thin', color: { rgb: '000000' } },
+        right: { style: 'thin', color: { rgb: '000000' } }
+      };
+      const fontTitle = { name: 'Bookman Old Style', sz: 11, bold: true };
+      const fontMeta = { name: 'Bookman Old Style', sz: 10, bold: true };
+      const fontTh = { name: 'Bookman Old Style', sz: 10, bold: true };
+      const fontBody = { name: 'Bookman Old Style', sz: 10 };
+
+      const setCell = (r, c, v, style = {}, formula = null) => {
+        const addr = XLSX.utils.encode_cell({ r, c });
+        if (formula) {
+          ws[addr] = { t: 'n', f: formula, v: Number(v) || 0, s: style };
+        } else if (typeof v === 'number') {
+          ws[addr] = { t: 'n', v, s: style };
+        } else if (v === null || v === undefined || v === '') {
+          // Gunakan tipe 'z' (sel kosong murni dengan border) agar rumus Excel tidak pernah menghasilkan #VALUE!
+          ws[addr] = { t: 'z', s: style };
+        } else {
+          ws[addr] = { t: 's', v: String(v), s: style };
+        }
+      };
+
+      const appendSection = (title, resepLabel, list) => {
+        setCell(rowIdx, 0, title, { font: fontTitle, alignment: { horizontal: 'center', vertical: 'center' } });
+        merges.push({ s: { r: rowIdx, c: 0 }, e: { r: rowIdx, c: 9 } });
+        rowIdx += 2;
+
+        setCell(rowIdx, 1, 'DEPO RAWAT INAP', { font: fontMeta });
+        rowIdx++;
+
+        setCell(rowIdx, 1, 'A L A M A T', { font: fontMeta });
+        setCell(rowIdx, 2, ': Jl. Kapten Pierre Tendean No. 16 Kota Kediri', { font: fontMeta });
+        merges.push({ s: { r: rowIdx, c: 2 }, e: { r: rowIdx, c: 7 } });
+        setCell(rowIdx, 8, 'FORM', { font: fontMeta });
+        setCell(rowIdx, 9, `: ${formNo}`, { font: fontMeta });
+        rowIdx++;
+
+        setCell(rowIdx, 1, 'B U L A N', { font: fontMeta });
+        setCell(rowIdx, 2, `: ${bulan}`, { font: fontMeta });
+        merges.push({ s: { r: rowIdx, c: 2 }, e: { r: rowIdx, c: 7 } });
+        setCell(rowIdx, 8, 'LEMBAR', { font: fontMeta });
+        setCell(rowIdx, 9, `: ${lembar}`, { font: fontMeta });
+        rowIdx += 2;
+
+        const h1 = rowIdx;
+        const h2 = rowIdx + 1;
+        const thStyle = { font: fontTh, border: thinBorder, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } };
+
+        for (let r = h1; r <= h2; r++) {
+          for (let c = 0; c <= 9; c++) setCell(r, c, '', thStyle);
+        }
+
+        setCell(h1, 0, 'NO', thStyle); merges.push({ s: { r: h1, c: 0 }, e: { r: h2, c: 0 } });
+        setCell(h1, 1, 'NAMA BARANG', thStyle); merges.push({ s: { r: h1, c: 1 }, e: { r: h2, c: 1 } });
+        setCell(h1, 2, 'SATUAN', thStyle); merges.push({ s: { r: h1, c: 2 }, e: { r: h2, c: 2 } });
+        setCell(h1, 3, 'STOK\nAWAL', thStyle); merges.push({ s: { r: h1, c: 3 }, e: { r: h2, c: 3 } });
+        setCell(h1, 4, 'PENERIMAAN', thStyle); merges.push({ s: { r: h1, c: 4 }, e: { r: h1, c: 6 } });
+        setCell(h1, 7, 'PENGGUNAAN', thStyle); merges.push({ s: { r: h1, c: 7 }, e: { r: h1, c: 8 } });
+        setCell(h1, 9, 'STOK\nAKHIR', thStyle); merges.push({ s: { r: h1, c: 9 }, e: { r: h2, c: 9 } });
+
+        setCell(h2, 4, 'RETUR', thStyle);
+        setCell(h2, 5, 'LAIN2', thStyle);
+        setCell(h2, 6, 'GDG', thStyle);
+        setCell(h2, 7, 'LAIN2', thStyle);
+        setCell(h2, 8, 'RESEP', thStyle);
+        rowIdx += 2;
+
+        const cellCenter = { font: fontBody, border: thinBorder, alignment: { horizontal: 'center', vertical: 'center' } };
+        const cellLeft = { font: fontBody, border: thinBorder, alignment: { horizontal: 'left', vertical: 'center' } };
+        const cellNum = { font: fontBody, border: thinBorder, alignment: { horizontal: 'right', vertical: 'center' }, numFmt: '#,##0' };
+
+        list.forEach((it, idx) => {
+          const excelRow = rowIdx + 1;
+          setCell(rowIdx, 0, idx + 1, cellCenter);
+          setCell(rowIdx, 1, it.nama, cellLeft);
+          setCell(rowIdx, 2, it.satuan || inferSatuan(it.nama), cellCenter);
+          setCell(rowIdx, 3, Number(it.awal) || 0, cellNum);
+          setCell(rowIdx, 4, it.ret ? Number(it.ret) : '', cellNum);
+          setCell(rowIdx, 5, it.terimaLain ? Number(it.terimaLain) : '', cellNum);
+          setCell(rowIdx, 6, it.terimaGudang ? Number(it.terimaGudang) : '', cellNum);
+          setCell(rowIdx, 7, it.keluarLain ? Number(it.keluarLain) : '', cellNum);
+          setCell(rowIdx, 8, it.keluarResep ? Number(it.keluarResep) : '', cellNum);
+          setCell(rowIdx, 9, Number(it.stokAkhir) || 0, cellNum, `SUM(D${excelRow}:G${excelRow})-SUM(H${excelRow}:I${excelRow})`);
+          rowIdx++;
+        });
+
+        setCell(rowIdx, 1, resepLabel, { font: fontBody });
+        setCell(rowIdx, 2, 'lembar', { font: fontBody, alignment: { horizontal: 'center' } });
+        rowIdx++;
+
+        setCell(rowIdx, 7, 'Penanggung Jawab', { font: fontBody, alignment: { horizontal: 'center' } });
+        merges.push({ s: { r: rowIdx, c: 7 }, e: { r: rowIdx, c: 9 } });
+        rowIdx += 5;
+
+        setCell(rowIdx, 7, pj, { font: fontBody, alignment: { horizontal: 'center' } });
+        merges.push({ s: { r: rowIdx, c: 7 }, e: { r: rowIdx, c: 9 } });
+        rowIdx += 3;
+      };
+
+      appendSection('LAPORAN PENGGUNAAN NARKOTIKA', 'Lembar resep narkotik', narkoList);
+      appendSection('LAPORAN PENGGUNAAN PSIKOTROPIKA', 'Lembar resep Psikotropik', psikoList);
+
+      ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(rowIdx - 1, 1), c: 9 } });
+      ws['!merges'] = merges;
+      ws['!cols'] = [
+        { wch: 5 },  // NO
+        { wch: 42 }, // NAMA BARANG
+        { wch: 11 }, // SATUAN
+        { wch: 10 }, // STOK AWAL
+        { wch: 9 },  // RETUR
+        { wch: 9 },  // LAIN2 (IN)
+        { wch: 10 }, // GDG
+        { wch: 9 },  // LAIN2 (OUT)
+        { wch: 11 }, // RESEP
+        { wch: 11 }  // STOK AKHIR
+      ];
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'NARKOTIKA & PSIKOTROPIKA');
+      XLSX.writeFile(wb, `LAPORAN_NARKOTIKA_PSIKOTROPIKA_${bulan.replace(/\s+/g, '_')}.xlsx`);
+    }
+
+    // ================= RENDER TABEL LPLPO =================
     window.updateStatsAndRender = function(data) {
-      let c=0, dF=0, dR=0;
-      data.forEach(x => { if(x.selisihFisik===0) c++; else dF++; if(x.selisihReal!==0) dR++; });
+      let c = 0, dF = 0, dR = 0;
+      data.forEach(x => { if (x.selisihFisik === 0) c++; else dF++; if (x.selisihReal !== 0) dR++; });
       document.getElementById('statTotalItems').innerText = data.length;
       document.getElementById('statMatch').innerText = c;
       document.getElementById('statDiffFisik').innerText = dF;
@@ -717,7 +1468,7 @@
       document.getElementById('statsSection').classList.remove('hidden');
       document.getElementById('resultSection').classList.remove('hidden');
       filterTable();
-    }
+    };
 
     function renderTable(data) {
       const tbody = document.getElementById('tableBody');
@@ -728,11 +1479,11 @@
           <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${item.kode}</td>
           <td class="py-2 px-3 font-bold text-slate-800">${item.nama}</td>
           <td class="py-2 px-3 text-right font-mono font-medium">${item.awal}</td>
-          <td class="py-2 px-3 text-right font-mono text-blue-600">${item.ret||'-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-purple-600">${item.h||'-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-emerald-600">${item.in||'-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-amber-600">${item.out||'-'}</td>
-          <td class="py-2 px-3 text-right font-mono text-rose-600">${item.sale||'-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-blue-600">${item.ret || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-purple-600">${item.h || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-emerald-600">${item.in || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-amber-600">${item.out || '-'}</td>
+          <td class="py-2 px-3 text-right font-mono text-rose-600">${item.sale || '-'}</td>
           <td class="py-2 px-3 text-right font-mono font-bold bg-teal-100/50 text-teal-900">${item.sisa}</td>
           <td class="py-2 px-3 text-right font-mono font-bold bg-slate-100 text-slate-900">${item.worksheet}</td>
           <td class="py-2 px-3 text-right font-mono ${bF}">${item.selisihFisik}</td>
@@ -746,7 +1497,7 @@
       const query = document.getElementById('searchInput').value.toLowerCase();
       const status = document.getElementById('statusFilter').value;
       renderTable((window.calculatedLPLPO || []).filter(i => {
-        if (query && !i.kode.toLowerCase().includes(query) && !i.nama.toLowerCase().includes(query)) return false;
+        if (query && !String(i.kode).toLowerCase().includes(query) && !i.nama.toLowerCase().includes(query)) return false;
         if (status === 'selisih_fisik' && i.selisihFisik === 0) return false;
         if (status === 'selisih_real' && i.selisihReal === 0) return false;
         if (status === 'cocok' && (i.selisihFisik !== 0 || i.selisihReal !== 0)) return false;
@@ -754,10 +1505,12 @@
       }));
     }
 
-    // Modal
     function showCalculation(namaItem) {
       const item = window.calculatedLPLPO.find(x => x.nama === namaItem);
-      if (!item) return alert("Meow! 😿 Obat ini belum dimasukkan dalam data Stok Awal Depo R.I.");
+      if (!item) {
+        if (window.showToast) window.showToast("Obat ini belum ada dalam data Stok Awal Depo R.I.", "error");
+        return;
+      }
       document.getElementById('modalNama').innerText = item.nama;
       document.getElementById('modalAwal').innerText = item.awal;
       document.getElementById('modalIn').innerText = item.in;
@@ -770,59 +1523,105 @@
     }
     function closeCalcModal() { document.getElementById('calcModal').classList.add('hidden'); }
 
-    // Export Excel (LPLPO)
-    const colId = idx => { let l='', c=idx+1; while(c>0){ let t=(c-1)%26; l=String.fromCharCode(65+t)+l; c=Math.floor((c-t)/26); } return l; }
+    function openLogoutModal() { document.getElementById('logoutModal').classList.remove('hidden'); }
+    function closeLogoutModal() { document.getElementById('logoutModal').classList.add('hidden'); }
+    function confirmLogout() {
+      closeLogoutModal();
+      if (window.doFirebaseLogout) window.doFirebaseLogout();
+    }
+
     function detectCols(wb, defN, defQ) {
-      if(!wb || !wb.SheetNames.length) return { n: colId(defN), q: colId(defQ) };
-      const r = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1});
-      for(let i=0; i<Math.min(r.length,10); i++){
-        if(!r[i] || r[i].length<2) continue;
-        const nm=r[i].findIndex(c=>String(c||'').toLowerCase().includes('nama')), qt=r[i].findIndex(c=>String(c||'').toLowerCase().includes('jumlah')||String(c||'').toLowerCase()==='qty');
-        if(nm>=0 && qt>=0) return { n:colId(nm), q:colId(qt) };
+      if (!wb || !wb.SheetNames.length) return { n: colId(defN), q: colId(defQ) };
+      const r = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+      for (let i = 0; i < Math.min(r.length, 10); i++) {
+        if (!r[i] || r[i].length < 2) continue;
+        const nm = r[i].findIndex(c => String(c || '').toLowerCase().includes('nama'));
+        const qt = r[i].findIndex(c => String(c || '').toLowerCase().includes('jumlah') || String(c || '').toLowerCase() === 'qty');
+        if (nm >= 0 && qt >= 0) return { n: colId(nm), q: colId(qt) };
       }
       return { n: colId(defN), q: colId(defQ) };
     }
+
     function exportToIdenticalExcel() {
-      if (!window.calculatedLPLPO || !window.calculatedLPLPO.length) return alert("Data kosong!");
-      if (!window.rawFiles.ws) {
-        return alert("⚠️ MAAF! Karena data ini baru dimuat dari Cloud (Internet), aplikasi tidak memiliki file Excel sumber Anda.\n\nJika ingin mendownload format Excel ber-RUMUS, mohon upload ulang file-file sumber Anda di atas terlebih dahulu. 🐾");
+      if (!window.calculatedLPLPO || !window.calculatedLPLPO.length) {
+        if (window.showToast) window.showToast("Data kosong!", "error");
+        return;
       }
+
       const wb = XLSX.utils.book_new();
       const rows = [['Kode', 'Nama Barang', 'Depo RI', 'RET', 'H', 'IN', 'OUT', 'SALE', 'SISA', 'WORKSHEET', 'SELISIH', 'REAL', 'SELISIH REAL']];
-      
-      const rC = detectCols(window.rawFiles.ret, 5, 7), hC = detectCols(window.rawFiles.h, 1, 2), iC = detectCols(window.rawFiles.in, 1, 2), oC = detectCols(window.rawFiles.out, 1, 2), sC = detectCols(window.rawFiles.sale, 1, 2);
-      const wsCols = { n:'D', f:'J', r:'M' }; // Simplified assumption for worksheet export
+      const hasRawSources = !!window.rawFiles.ws;
 
-      window.calculatedLPLPO.forEach((it, i) => {
-        const r = i + 2;
-        rows.push([ it.kode, it.nama, it.awal,
-          { t:'n', f:`IFERROR(SUMIF(RET!$${rC.n}:$${rC.n}, $B${r}, RET!$${rC.q}:$${rC.q}), 0)`, v:it.ret },
-          { t:'n', f:`IFERROR(SUMIF(H!$${hC.n}:$${hC.n}, $B${r}, H!$${hC.q}:$${hC.q}), 0)`, v:it.h },
-          { t:'n', f:`IFERROR(SUMIF(IN!$${iC.n}:$${iC.n}, $B${r}, IN!$${iC.q}:$${iC.q}), 0)`, v:it.in },
-          { t:'n', f:`IFERROR(SUMIF(O!$${oC.n}:$${oC.n}, $B${r}, O!$${oC.q}:$${oC.q}), 0)`, v:it.out },
-          { t:'n', f:`IFERROR(SUMIF(SALE!$${sC.n}:$${sC.n}, $B${r}, SALE!$${sC.q}:$${sC.q}), 0)`, v:it.sale },
-          { t:'n', f:`C${r}+D${r}+E${r}+F${r}-G${r}-H${r}`, v:it.sisa },
-          { t:'n', f:`IFERROR(SUMIF(worksheet!$${wsCols.n}:$${wsCols.n}, $B${r}, worksheet!$${wsCols.f}:$${wsCols.f}), 0)`, v:it.worksheet },
-          { t:'n', f:`I${r}-J${r}`, v:it.selisihFisik },
-          { t:'n', f:`IFERROR(SUMIF(worksheet!$${wsCols.n}:$${wsCols.n}, $B${r}, worksheet!$${wsCols.r}:$${wsCols.r}), 0)`, v:it.real },
-          { t:'n', f:`L${r}-I${r}`, v:it.selisihReal }
-        ]);
-      });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'LPLPO RI');
-      const addS = (w, nm) => { if(w && w.SheetNames.length) XLSX.utils.book_append_sheet(wb, w.Sheets[w.SheetNames[0]], nm); else XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No Data']]), nm); };
-      addS(window.rawFiles.ws, 'worksheet'); addS(window.rawFiles.master, 'SO LALU'); addS(window.rawFiles.in, 'IN'); addS(window.rawFiles.h, 'H'); addS(window.rawFiles.ret, 'RET'); addS(window.rawFiles.out, 'O'); addS(window.rawFiles.sale, 'SALE');
-      XLSX.writeFile(wb, "LPLPO_Depo_Rawat_Inap_GENERATED.xlsx");
+      if (hasRawSources) {
+        const rC = detectCols(window.rawFiles.ret, 5, 7), hC = detectCols(window.rawFiles.h, 1, 2), sC = detectCols(window.rawFiles.sale, 1, 2);
+        const iC = window.rawFiles.dist ? { n: 'B', q: 'C' } : detectCols(window.rawFiles.in, 1, 2);
+        const oC = window.rawFiles.dist ? { n: 'B', q: 'C' } : detectCols(window.rawFiles.out, 1, 2);
+        const wsCols = { n: 'D', f: 'J', r: 'M' };
+
+        window.calculatedLPLPO.forEach((it, i) => {
+          const r = i + 2;
+          rows.push([it.kode, it.nama, it.awal,
+            { t: 'n', f: `IFERROR(SUMIF(RET!$${rC.n}:$${rC.n}, $B${r}, RET!$${rC.q}:$${rC.q}), 0)`, v: it.ret },
+            { t: 'n', f: `IFERROR(SUMIF(H!$${hC.n}:$${hC.n}, $B${r}, H!$${hC.q}:$${hC.q}), 0)`, v: it.h },
+            { t: 'n', f: `IFERROR(SUMIF(IN!$${iC.n}:$${iC.n}, $B${r}, IN!$${iC.q}:$${iC.q}), 0)`, v: it.in },
+            { t: 'n', f: `IFERROR(SUMIF(O!$${oC.n}:$${oC.n}, $B${r}, O!$${oC.q}:$${oC.q}), 0)`, v: it.out },
+            { t: 'n', f: `IFERROR(SUMIF(SALE!$${sC.n}:$${sC.n}, $B${r}, SALE!$${sC.q}:$${sC.q}), 0)`, v: it.sale },
+            { t: 'n', f: `C${r}+D${r}+E${r}+F${r}-G${r}-H${r}`, v: it.sisa },
+            { t: 'n', f: `IFERROR(SUMIF(worksheet!$${wsCols.n}:$${wsCols.n}, $B${r}, worksheet!$${wsCols.f}:$${wsCols.f}), 0)`, v: it.worksheet },
+            { t: 'n', f: `I${r}-J${r}`, v: it.selisihFisik },
+            { t: 'n', f: `IFERROR(SUMIF(worksheet!$${wsCols.n}:$${wsCols.n}, $B${r}, worksheet!$${wsCols.r}:$${wsCols.r}), 0)`, v: it.real },
+            { t: 'n', f: `L${r}-I${r}`, v: it.selisihReal }
+          ]);
+        });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'LPLPO RI');
+        const addS = (w, nm) => { if (w && w.SheetNames.length) XLSX.utils.book_append_sheet(wb, w.Sheets[w.SheetNames[0]], nm); else XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No Data']]), nm); };
+        addS(window.rawFiles.ws, 'worksheet'); addS(window.rawFiles.master, 'SO LALU');
+        if (window.rawFiles.dist) {
+          const inSheet = [['Asal', 'Nama Barang', 'Jumlah', 'Tujuan'], ...window.parsedData.splitInRows];
+          const outSheet = [['Asal', 'Nama Barang', 'Jumlah', 'Tujuan'], ...window.parsedData.splitOutRows];
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(inSheet), 'IN');
+          XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(outSheet), 'O');
+        } else {
+          addS(window.rawFiles.in, 'IN');
+          addS(window.rawFiles.out, 'O');
+        }
+        addS(window.rawFiles.h, 'H'); addS(window.rawFiles.ret, 'RET'); addS(window.rawFiles.sale, 'SALE');
+        XLSX.writeFile(wb, "LPLPO_Depo_Rawat_Inap_GENERATED.xlsx");
+      } else {
+        // Mode langsung dari Cloud tanpa perlu upload ulang file sumber (tetap menyertakan rumus SISA & SELISIH)
+        window.calculatedLPLPO.forEach((it, i) => {
+          const r = i + 2;
+          rows.push([
+            it.kode, it.nama,
+            Number(it.awal) || 0, Number(it.ret) || 0, Number(it.h) || 0,
+            Number(it.in) || 0, Number(it.out) || 0, Number(it.sale) || 0,
+            { t: 'n', f: `C${r}+D${r}+E${r}+F${r}-G${r}-H${r}`, v: Number(it.sisa) || 0 },
+            Number(it.worksheet) || 0,
+            { t: 'n', f: `I${r}-J${r}`, v: Number(it.selisihFisik) || 0 },
+            Number(it.real) || 0,
+            { t: 'n', f: `L${r}-I${r}`, v: Number(it.selisihReal) || 0 }
+          ]);
+        });
+        const wsOut = XLSX.utils.aoa_to_sheet(rows);
+        wsOut['!cols'] = [
+          { wch: 14 }, { wch: 38 }, { wch: 10 }, { wch: 8 }, { wch: 8 }, { wch: 8 },
+          { wch: 8 }, { wch: 9 }, { wch: 10 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 12 }
+        ];
+        XLSX.utils.book_append_sheet(wb, wsOut, 'LPLPO RI');
+        XLSX.writeFile(wb, "LPLPO_Depo_Rawat_Inap_CLOUD.xlsx");
+        if (window.showToast) window.showToast("Berhasil download Excel LPLPO langsung dari Cloud!");
+      }
     }
 
-    // ====== BANDING LPLPO PUSAT ======
-    const MONTHS = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
+    // ================= BANDING LPLPO PUSAT =================
+    const MONTHS = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
     function handleLplpoFile(event) {
       const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = function(e) {
         const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
         const sheetName = wb.SheetNames.find(n => n.trim().toUpperCase() === 'LPLPO');
-        if (!sheetName) return alert('Sheet bernama "LPLPO" tidak ditemukan.');
+        if (!sheetName) { if (window.showToast) window.showToast('Sheet bernama "LPLPO" tidak ditemukan.', 'error'); return; }
         window.lplpoState.rowOffset = XLSX.utils.decode_range(wb.Sheets[sheetName]['!ref']).s.r;
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: null });
         let hRow = -1, nameCol = -1;
@@ -830,11 +1629,12 @@
           const r = rows[i] || [];
           for (let j = 0; j < r.length; j++) if (cleanName(r[j]) === 'NAMA OBAT' || cleanName(r[j]) === 'NAMA BARANG') { hRow = i; nameCol = j; break; }
         }
-        if (hRow === -1) return alert('Header "NAMA OBAT" tidak ditemukan.');
+        if (hRow === -1) { if (window.showToast) window.showToast('Header "NAMA OBAT" tidak ditemukan.', 'error'); return; }
         let kodeCol = nameCol - 1;
         (rows[hRow] || []).forEach((c, j) => { if (cleanName(c) === 'KODE') kodeCol = j; });
         const months = [];
         (rows[hRow] || []).forEach((c, j) => { const v = cleanName(c); if (MONTHS.includes(v)) months.push({ name: v, col: j }); });
+        if (!months.length) { if (window.showToast) window.showToast('Kolom nama bulan tidak ditemukan di sheet LPLPO.', 'error'); return; }
         Object.assign(window.lplpoState, { rows, hRow, nameCol, kodeCol, months });
         const sel = document.getElementById('cmpMonth');
         sel.innerHTML = months.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
@@ -850,28 +1650,29 @@
       const monthName = document.getElementById('cmpMonth').value;
       const m = window.lplpoState.months.find(x => x.name === monthName); if (!m) return;
       let selCol = (window.lplpoState.rows[window.lplpoState.hRow + 1] || []).findIndex(x => cleanName(x) === 'SELISIH');
-      if (selCol === -1) selCol = m.col + 2; // Tebak jika merged
+      if (selCol === -1) selCol = m.col + 2;
       const groups = {}; let order = 0;
       for (let i = window.lplpoState.hRow + 1; i < window.lplpoState.rows.length; i++) {
         const nm = window.lplpoState.rows[i][window.lplpoState.nameCol];
         if (typeof nm !== 'string' || !nm.trim() || !isNaN(Number(nm))) continue;
         const key = cleanName(nm), rawKey = nm.trim().toUpperCase(), v = parseFloat(window.lplpoState.rows[i][selCol]);
-        if (!groups[key]) groups[key] = { kode: window.lplpoState.rows[i][window.lplpoState.kodeCol]||'', nama: nm.trim(), order: order++, rows: [], raws: {} };
+        if (!groups[key]) groups[key] = { kode: window.lplpoState.rows[i][window.lplpoState.kodeCol] || '', nama: nm.trim(), order: order++, rows: [], raws: {} };
         groups[key].rows.push({ row: i + 1 + window.lplpoState.rowOffset, sel: isNaN(v) ? 0 : v });
         if (!(rawKey in groups[key].raws)) groups[key].raws[rawKey] = isNaN(v) ? 0 : v;
       }
       const map = {}, dupGroups = [];
       Object.keys(groups).forEach(key => {
-        const sel = Object.values(groups[key].raws).reduce((a,b)=>a+b,0);
-        map[key] = { ...groups[key], sel, rows: groups[key].rows.map(x=>x.row) };
-        if (groups[key].rows.length > 1) dupGroups.push({ ...groups[key], sel, same: Object.keys(groups[key].raws).length === 1 });
+        const sel = Object.values(groups[key].raws).reduce((a, b) => a + b, 0);
+        const rowNums = groups[key].rows.map(x => x.row);
+        map[key] = { ...groups[key], sel, rows: rowNums };
+        if (groups[key].rows.length > 1) dupGroups.push({ ...groups[key], sel, rows: rowNums, same: Object.keys(groups[key].raws).length === 1 });
       });
       window.lplpoState.map = map; window.lplpoState.dupGroups = dupGroups;
-      
+
       const ready = window.lplpoState.map && window.calculatedLPLPO.length > 0;
       document.getElementById('cmpHint').classList.toggle('hidden', !!ready);
       document.getElementById('cmpResult').classList.toggle('hidden', !ready);
-      if(ready) {
+      if (ready) {
         const riMap = {};
         window.calculatedLPLPO.forEach((it, idx) => { if (!(cleanName(it.nama) in riMap)) riMap[cleanName(it.nama)] = { kode: it.kode, nama: it.nama, ri: -it.selisihFisik, idx }; });
         window.compareRows = [];
@@ -883,49 +1684,51 @@
           else if (L === 0 && ri === 0) cat = 'ok';
           else if (L === ri) cat = 'full';
           else if (Math.sign(L) === Math.sign(ri) && Math.abs(ri) < Math.abs(L)) cat = 'part';
-          window.compareRows.push({ kode: (a&&a.kode)||(b&&b.kode)||'', nama: (a&&a.nama)||(b&&b.nama), L, ri, luar: L - ri, cat, rows: a?a.rows:[], order: a?a.order:1e6+b.idx, inRI: !!b });
+          window.compareRows.push({ kode: (a && a.kode) || (b && b.kode) || '', nama: (a && a.nama) || (b && b.nama), L, ri, luar: L - ri, cat, rows: a ? a.rows : [], order: a ? a.order : 1e6 + b.idx, inRI: !!b });
         });
         window.compareRows.sort((x, y) => x.order - y.order);
         window.renderCompareUI(window.compareRows);
-        if(window.saveToCloud) window.saveToCloud(); // Auto save when compare is done
+        if (window.saveToCloud) window.saveToCloud();
       }
     }
 
     const CAT = { full: { label: 'Sepenuhnya Depo RI', cls: 'bg-emerald-100 text-emerald-800' }, part: { label: 'Sebagian dari Depo RI', cls: 'bg-amber-100 text-amber-800' }, other: { label: 'Bukan dari Depo RI', cls: 'bg-rose-100 text-rose-800' }, opp: { label: 'Berlawanan Arah', cls: 'bg-purple-100 text-purple-800' }, riOnly: { label: 'Hanya di Depo RI (LPLPO=0)', cls: 'bg-blue-100 text-blue-800' } };
 
     window.renderCompareUI = function(rows) {
-      // Render dups
-      const d = window.lplpoState.dupGroups;
+      const d = (window.lplpoState && window.lplpoState.dupGroups) ? window.lplpoState.dupGroups : [];
       document.getElementById('dupPanel').classList.toggle('hidden', d.length === 0);
       document.getElementById('dupCount').innerText = d.length;
-      document.getElementById('dupInfo').innerText = `${d.filter(g=>g.same).length} obat tertulis identik (vlookup 1x), ${d.filter(g=>!g.same).length} nama beda spasi (dijumlah).`;
-      document.getElementById('dupBody').innerHTML = d.map(g => `<tr class="border-b border-amber-100/50"><td class="py-1 px-2 font-bold">${g.nama}</td><td class="py-1 px-2 font-mono">${g.kode}</td><td class="py-1 px-2">${g.rows.join(', ')}</td><td class="py-1 px-2 font-mono">${g.sel}</td><td class="py-1 px-2"><span class="px-2 rounded-full text-[9px] ${g.same?'bg-slate-200':'bg-amber-200'}">${g.same?'1x':'Jml'}</span></td></tr>`).join('');
-      
-      const counts = { full:0, part:0, other:0, opp:0, riOnly:0 };
-      rows.forEach(r => { if(counts[r.cat]!==undefined) counts[r.cat]++; });
-      
-      document.getElementById('cmpCards').innerHTML = `<div class="p-3 rounded-lg bg-teal-50 border border-teal-200"><p class="text-[10px] text-teal-600 font-bold uppercase tracking-wider">Item Selisih LPLPO</p><p class="text-xl font-black text-teal-900">${rows.filter(r=>r.L!==0).length}</p></div>` +
+      document.getElementById('dupInfo').innerText = `${d.filter(g => g.same).length} obat tertulis identik (vlookup 1x), ${d.filter(g => !g.same).length} nama beda spasi (dijumlah).`;
+      document.getElementById('dupBody').innerHTML = d.map(g => {
+        const rowLabels = (g.rows || []).map(x => (typeof x === 'object' && x !== null ? x.row : x)).join(', ');
+        return `<tr class="border-b border-amber-100/50"><td class="py-1 px-2 font-bold">${g.nama}</td><td class="py-1 px-2 font-mono">${g.kode}</td><td class="py-1 px-2">${rowLabels}</td><td class="py-1 px-2 font-mono">${g.sel}</td><td class="py-1 px-2"><span class="px-2 rounded-full text-[9px] ${g.same ? 'bg-slate-200' : 'bg-amber-200'}">${g.same ? '1x' : 'Jml'}</span></td></tr>`;
+      }).join('');
+
+      const counts = { full: 0, part: 0, other: 0, opp: 0, riOnly: 0 };
+      rows.forEach(r => { if (counts[r.cat] !== undefined) counts[r.cat]++; });
+
+      document.getElementById('cmpCards').innerHTML = `<div class="p-3 rounded-lg bg-teal-50 border border-teal-200"><p class="text-[10px] text-teal-600 font-bold uppercase tracking-wider">Item Selisih LPLPO</p><p class="text-xl font-black text-teal-900">${rows.filter(r => r.L !== 0).length}</p></div>` +
         Object.keys(CAT).map(k => `<div class="p-3 rounded-lg border border-slate-200 bg-white/50"><p class="text-[10px] text-slate-500 font-bold uppercase tracking-wider line-clamp-1">${CAT[k].label}</p><p class="text-xl font-black text-slate-800">${counts[k]}</p></div>`).join('');
-      
+
       renderCompare();
     };
 
     function renderCompare() {
       const q = document.getElementById('cmpSearch').value.toLowerCase(), f = document.getElementById('cmpFilter').value;
       const data = window.compareRows.filter(r => {
-        if(f==='issue' && r.cat==='ok') return false; if(f!=='all' && f!=='issue' && r.cat!==f) return false;
+        if (f === 'issue' && r.cat === 'ok') return false; if (f !== 'all' && f !== 'issue' && r.cat !== f) return false;
         return !q || String(r.kode).toLowerCase().includes(q) || r.nama.toLowerCase().includes(q);
       });
       document.getElementById('cmpBody').innerHTML = data.map(r => {
         const sN = r.nama.replace(/'/g, "\\'").replace(/"/g, '&quot;');
         return `<tr class="border-b border-slate-200/50 hover:bg-white/80 transition-colors">
-          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${r.rows.length?r.rows.join(','):'-'}${r.rows.length>1?' 😿':''}</td>
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${r.rows.length ? r.rows.join(',') : '-'}${r.rows.length > 1 ? ' 😿' : ''}</td>
           <td class="py-2 px-3 font-mono text-[11px] text-slate-500">${r.kode}</td>
           <td class="py-2 px-3 font-bold text-slate-800 flex items-center">${r.nama} <button onclick="showCalculation('${sN}')" class="ml-2 bg-slate-200 hover:bg-teal-200 rounded-full w-5 h-5 flex items-center justify-center text-[10px] shadow-sm transition" title="Lihat Sisa">🐾</button></td>
           <td class="py-2 px-3 text-right font-mono font-bold">${r.L}</td>
           <td class="py-2 px-3 text-right font-mono font-bold text-teal-700">${r.ri}</td>
           <td class="py-2 px-3 text-right font-mono font-bold text-rose-700">${r.luar}</td>
-          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${CAT[r.cat]?CAT[r.cat].cls:'bg-slate-100 text-slate-500'}">${CAT[r.cat]?CAT[r.cat].label:'Cocok'}</span></td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${CAT[r.cat] ? CAT[r.cat].cls : 'bg-slate-100 text-slate-500'}">${CAT[r.cat] ? CAT[r.cat].label : 'Cocok'}</span></td>
         </tr>`;
       }).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400 font-bold">😺 Tidak ada data</td></tr>';
     }
@@ -938,6 +1741,353 @@
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Banding');
       XLSX.writeFile(wb, `DESK_STOK_OPNAME_${month}.xlsx`);
     }
+  </script>
+
+  <!-- ================= Firebase Cloud Sync Script ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAerGs2Tb7rhRJRzbWFN5jUfiL6cDTGgX8",
+      authDomain: "rekap-edelweiss.firebaseapp.com",
+      projectId: "rekap-edelweiss",
+      storageBucket: "rekap-edelweiss.firebasestorage.app",
+      messagingSenderId: "65630112521",
+      appId: "1:65630112521:web:8428e72dd5b789aac761d8"
+    };
+
+    const LOCAL_BACKUP_KEY = 'lplpo_depo_ri_backup_v2';
+    const CLOUD_APP_ID = 'edelweiss-app';
+    const CLOUD_CHUNK_SIZE = 350000;
+    let fbApp, auth, db;
+    let currentUser = null;
+
+    window.showToast = function(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const t = document.createElement('div');
+      const bgCls = type === 'success' ? 'bg-emerald-500' : (type === 'warn' ? 'bg-amber-500' : 'bg-rose-500');
+      const iconCls = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+      t.className = `${bgCls} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 backdrop-blur-md bg-opacity-90 transition-all font-bold text-xs`;
+      t.innerHTML = `<i class="fa-solid ${iconCls} text-base"></i><span>${message}</span>`;
+      container.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3200);
+    };
+
+    function safeGetLocal(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeSetLocal(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
+
+    const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+    const str = v => (v === undefined || v === null ? '' : String(v));
+
+    function packLplpo(list) {
+      return JSON.stringify((list || []).map(x => [
+        str(x.kode), str(x.nama), num(x.awal), num(x.ret), num(x.h), num(x.in), num(x.out), num(x.sale),
+        num(x.inGudang), num(x.inLain), num(x.outLain),
+        num(x.sisa), num(x.worksheet), num(x.selisihFisik), num(x.real), num(x.selisihReal)
+      ]));
+    }
+    function unpackLplpo(jsonStr) {
+      if (!jsonStr) return [];
+      try {
+        const arr = JSON.parse(jsonStr);
+        if (!Array.isArray(arr)) return [];
+        return arr.map(r => ({
+          kode: str(r[0]), nama: str(r[1]), awal: num(r[2]), ret: num(r[3]), h: num(r[4]),
+          in: num(r[5]), out: num(r[6]), sale: num(r[7]),
+          inGudang: num(r[8]), inLain: num(r[9]), outLain: num(r[10]),
+          sisa: num(r[11]), worksheet: num(r[12]), selisihFisik: num(r[13]), real: num(r[14]), selisihReal: num(r[15])
+        }));
+      } catch (e) { return []; }
+    }
+
+    function packCompare(list) {
+      return JSON.stringify((list || []).map(x => [
+        str(x.kode), str(x.nama), num(x.L), num(x.ri), num(x.luar), str(x.cat),
+        Array.isArray(x.rows) ? x.rows : [], num(x.order), x.inRI ? 1 : 0
+      ]));
+    }
+    function unpackCompare(jsonStr) {
+      if (!jsonStr) return [];
+      try {
+        const arr = JSON.parse(jsonStr);
+        if (!Array.isArray(arr)) return [];
+        return arr.map(r => ({
+          kode: str(r[0]), nama: str(r[1]), L: num(r[2]), ri: num(r[3]), luar: num(r[4]),
+          cat: str(r[5]), rows: Array.isArray(r[6]) ? r[6] : [], order: num(r[7]), inRI: !!r[8]
+        }));
+      } catch (e) { return []; }
+    }
+
+    function packPsikoNarko(list) {
+      return JSON.stringify((list || []).map(x => [
+        str(x.kode), str(x.nama), str(x.golongan), num(x.awal), num(x.terimaGudang), num(x.terimaLain),
+        num(x.ret), num(x.keluarResep), num(x.keluarLain), num(x.stokAkhir), num(x.fisik), num(x.selisih),
+        str(x.satuan || '')
+      ]));
+    }
+    function unpackPsikoNarko(jsonStr) {
+      if (!jsonStr) return [];
+      try {
+        const arr = JSON.parse(jsonStr);
+        if (!Array.isArray(arr)) return [];
+        return arr.map(r => ({
+          kode: str(r[0]), nama: str(r[1]), golongan: str(r[2]), awal: num(r[3]),
+          terimaGudang: num(r[4]), terimaLain: num(r[5]), ret: num(r[6]),
+          keluarResep: num(r[7]), keluarLain: num(r[8]), stokAkhir: num(r[9]), fisik: num(r[10]), selisih: num(r[11]),
+          satuan: str(r[12] || '')
+        }));
+      } catch (e) { return []; }
+    }
+
+    function applyLoadedData(data) {
+      if (!data) return;
+      if (!window.lplpoState) window.lplpoState = { rowOffset: 0, dupGroups: [], rows: null, hRow: -1, nameCol: 2, kodeCol: 1, months: [], dupCount: 0, map: null };
+      if (!window.pnConfig) window.pnConfig = { narkoKeys: [], psikoKeys: [], exactList: [] };
+
+      if (data.pnConfigJson) {
+        try {
+          const cfg = JSON.parse(data.pnConfigJson);
+          if (Array.isArray(cfg.narkoKeys) && cfg.narkoKeys.length) window.pnConfig.narkoKeys = cfg.narkoKeys;
+          if (Array.isArray(cfg.psikoKeys) && cfg.psikoKeys.length) window.pnConfig.psikoKeys = cfg.psikoKeys;
+          if (Array.isArray(cfg.exactList)) window.pnConfig.exactList = cfg.exactList;
+          if (cfg.depoKey && document.getElementById('cfgDepoKey')) document.getElementById('cfgDepoKey').value = cfg.depoKey;
+          if (cfg.gudangKey && document.getElementById('cfgGudangKey')) document.getElementById('cfgGudangKey').value = cfg.gudangKey;
+          if (window.pnConfig.exactList.length > 0 && document.getElementById('pnMasterLabel')) {
+            document.getElementById('pnMasterLabel').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Menggunakan <b>${window.pnConfig.exactList.length} obat</b> dari daftar RS tersimpan di Cloud.`;
+          }
+        } catch (e) {}
+      }
+
+      const lplpoList = data.lplpoJson ? unpackLplpo(data.lplpoJson) : (Array.isArray(data.calculatedLPLPO) ? data.calculatedLPLPO : []);
+      if (lplpoList.length > 0) {
+        window.calculatedLPLPO = lplpoList;
+        if (window.updateStatsAndRender) window.updateStatsAndRender(lplpoList);
+      }
+
+      const pnList = data.psikoNarkoJson ? unpackPsikoNarko(data.psikoNarkoJson) : [];
+      if (pnList.length > 0) {
+        window.psikoNarkoRows = pnList;
+      } else if (lplpoList.length > 0 && window.buildPsikoNarkoData) {
+        window.buildPsikoNarkoData();
+      }
+      if (window.renderPsikoNarko) window.renderPsikoNarko();
+
+      const cmpList = data.compareJson ? unpackCompare(data.compareJson) : (Array.isArray(data.compareRows) ? data.compareRows : []);
+      const dupGroups = data.dupGroupsJson ? (() => { try { return JSON.parse(data.dupGroupsJson); } catch (e) { return []; } })() : (data.state?.dupGroups || []);
+      const monthVal = data.month || data.state?.month || '';
+
+      if (cmpList.length > 0) {
+        window.compareRows = cmpList;
+        window.lplpoState.dupGroups = dupGroups;
+        const sel = document.getElementById('cmpMonth');
+        if (sel && monthVal) {
+          sel.innerHTML = `<option value="${monthVal}">${monthVal}</option>`;
+          sel.value = monthVal;
+          sel.classList.remove('hidden');
+        }
+        document.getElementById('cmpHint')?.classList.add('hidden');
+        document.getElementById('cmpResult')?.classList.remove('hidden');
+        if (window.renderCompareUI) window.renderCompareUI(cmpList);
+      }
+    }
+
+    async function initFirebase() {
+      try {
+        fbApp = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+        window.FS = { doc, setDoc, getDoc };
+
+        onAuthStateChanged(auth, user => {
+          if (user) {
+            currentUser = user;
+            document.getElementById('login-section').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('hidden');
+            document.getElementById('app-content').classList.add('flex');
+            loadFromCloud();
+          } else {
+            currentUser = null;
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('app-content').classList.add('hidden');
+            document.getElementById('app-content').classList.remove('flex');
+          }
+        });
+
+        document.getElementById('login-form').addEventListener('submit', async e => {
+          e.preventDefault();
+          const email = document.getElementById('login-email').value.trim();
+          const pass = document.getElementById('login-pass').value;
+          const btn = document.getElementById('btn-login');
+          const errBox = document.getElementById('login-error');
+
+          btn.disabled = true; btn.innerHTML = 'Memproses... 🐾'; errBox.classList.add('hidden');
+          try {
+            await signInWithEmailAndPassword(auth, email, pass);
+            document.getElementById('login-pass').value = '';
+          } catch (err) {
+            errBox.innerText = 'Login gagal: ' + (err.code || 'Email/Password salah');
+            errBox.classList.remove('hidden');
+          } finally {
+            btn.disabled = false; btn.innerHTML = 'Gass in 🐾';
+          }
+        });
+
+        window.doFirebaseLogout = async () => {
+          await signOut(auth);
+          showToast('Berhasil keluar dari akun.');
+        };
+
+      } catch (e) {
+        console.error('Firebase Error:', e);
+        showToast('Koneksi database gagal dimuat. Periksa internet.', 'error');
+      }
+    }
+
+    function getCloudDocRef(docId) {
+      return window.FS.doc(db, 'artifacts', CLOUD_APP_ID, 'users', currentUser.uid, 'patients', docId);
+    }
+
+    function setCloudBadge(text, style = 'ok') {
+      const el = document.getElementById('cloud-status');
+      if (!el) return;
+      const clsMap = {
+        ok: 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full shadow-inner',
+        loading: 'text-[10px] font-bold bg-teal-100 text-teal-700 px-2.5 py-1 rounded-full shadow-inner',
+        warn: 'text-[10px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full shadow-inner',
+        err: 'text-[10px] font-bold bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full shadow-inner'
+      };
+      el.className = clsMap[style] || clsMap.ok;
+      el.innerHTML = text;
+    }
+
+    window.saveToCloud = async function() {
+      const now = Date.now();
+      const compactPayload = {
+        v: 3,
+        lplpoJson: packLplpo(window.calculatedLPLPO),
+        compareJson: packCompare(window.compareRows),
+        psikoNarkoJson: packPsikoNarko(window.psikoNarkoRows),
+        dupGroupsJson: JSON.stringify(((window.lplpoState && window.lplpoState.dupGroups) || []).map(g => ({
+          kode: str(g.kode), nama: str(g.nama),
+          rows: (g.rows || []).map(x => (typeof x === 'object' && x !== null ? x.row : x)),
+          sel: num(g.sel), same: !!g.same
+        }))),
+        month: str(document.getElementById('cmpMonth')?.value || ''),
+        pnConfigJson: JSON.stringify({
+          narkoKeys: (window.pnConfig && window.pnConfig.narkoKeys) || [],
+          psikoKeys: (window.pnConfig && window.pnConfig.psikoKeys) || [],
+          exactList: (window.pnConfig && window.pnConfig.exactList) || [],
+          depoKey: str(document.getElementById('cfgDepoKey')?.value || 'RAWAT INAP, DEPO RI, RANAP, FARMASI RI, RI'),
+          gudangKey: str(document.getElementById('cfgGudangKey')?.value || 'GUDANG, IFRS, LOGISTIK, PBF, FARMASI PUSAT')
+        }),
+        updatedAt: now
+      };
+
+      const serialized = JSON.stringify(compactPayload);
+      safeSetLocal(LOCAL_BACKUP_KEY, serialized);
+
+      if (!db || !currentUser || !window.FS) return;
+      setCloudBadge('<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan Cloud...', 'loading');
+
+      try {
+        const chunks = [];
+        for (let i = 0; i < serialized.length; i += CLOUD_CHUNK_SIZE) {
+          chunks.push(serialized.slice(i, i + CLOUD_CHUNK_SIZE));
+        }
+
+        await Promise.all(chunks.map((chunkData, idx) =>
+          window.FS.setDoc(getCloudDocRef(`lplpo_v3_c${idx}`), {
+            isMeta: true,
+            isLplpoChunk: true,
+            idx,
+            data: chunkData,
+            updatedAt: now
+          })
+        ));
+
+        await window.FS.setDoc(getCloudDocRef('lplpo_v3_meta'), {
+          isMeta: true,
+          isLplpoMeta: true,
+          v: 3,
+          chunkCount: chunks.length,
+          updatedAt: now
+        });
+
+        const jam = new Date(now).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setCloudBadge(`<i class="fa-solid fa-cloud-check"></i> Cloud Aktif (${jam})`, 'ok');
+        showToast('Data tersimpan di Cloud ☁️ (Bisa dibuka di komputer mana saja)');
+      } catch (e) {
+        console.error('SaveToCloud Error:', e);
+        setCloudBadge('<i class="fa-solid fa-cloud-xmark"></i> Gagal Cloud (Lokal)', 'err');
+        showToast(`Gagal simpan ke Cloud (${e.code || e.message}). Periksa koneksi internet Anda.`, 'error');
+      }
+    };
+
+    async function loadFromCloud(isManual = false) {
+      if (!db || !currentUser || !window.FS) return;
+      setCloudBadge('<i class="fa-solid fa-spinner fa-spin"></i> Memuat Cloud...', 'loading');
+      try {
+        const metaSnap = await window.FS.getDoc(getCloudDocRef('lplpo_v3_meta'));
+        if (metaSnap.exists() && metaSnap.data().chunkCount > 0) {
+          const { chunkCount, updatedAt } = metaSnap.data();
+          const chunkSnaps = await Promise.all(
+            Array.from({ length: chunkCount }, (_, i) => window.FS.getDoc(getCloudDocRef(`lplpo_v3_c${i}`)))
+          );
+          const fullJson = chunkSnaps.map(s => (s.exists() ? (s.data().data || '') : '')).join('');
+          if (fullJson) {
+            const data = JSON.parse(fullJson);
+            applyLoadedData(data);
+            safeSetLocal(LOCAL_BACKUP_KEY, fullJson);
+            const jam = updatedAt ? new Date(updatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : '';
+            setCloudBadge(`<i class="fa-solid fa-cloud-check"></i> Cloud Aktif${jam ? ' (' + jam + ')' : ''}`, 'ok');
+            showToast(isManual ? 'Data terbaru berhasil disinkronkan dari Cloud ☁️' : 'Data terakhir dimuat dari Cloud ☁️');
+            return;
+          }
+        }
+
+        try {
+          const legacySnap = await window.FS.getDoc(window.FS.doc(db, 'lplpo_data', currentUser.uid));
+          if (legacySnap.exists()) {
+            const legacyData = legacySnap.data();
+            applyLoadedData(legacyData);
+            setCloudBadge('<i class="fa-solid fa-cloud-check"></i> Cloud Aktif (Lama)', 'ok');
+            showToast('Data lama dimuat dari Cloud ☁️');
+            return;
+          }
+        } catch (legacyErr) {}
+
+        const localRaw = safeGetLocal(LOCAL_BACKUP_KEY);
+        if (localRaw) {
+          applyLoadedData(JSON.parse(localRaw));
+          setCloudBadge('<i class="fa-solid fa-cloud-arrow-up"></i> Sinkronkan...', 'warn');
+          await window.saveToCloud();
+        } else {
+          setCloudBadge('<i class="fa-solid fa-cloud"></i> Cloud Kosong', 'warn');
+        }
+      } catch (e) {
+        console.error('LoadFromCloud Error:', e);
+        const localRaw = safeGetLocal(LOCAL_BACKUP_KEY);
+        if (localRaw) {
+          try { applyLoadedData(JSON.parse(localRaw)); } catch (err) {}
+          setCloudBadge('<i class="fa-solid fa-hard-drive"></i> Offline (Lokal)', 'warn');
+          showToast('Sedang offline/gagal akses Cloud. Memuat cache lokal.', 'warn');
+        } else {
+          setCloudBadge('<i class="fa-solid fa-cloud-xmark"></i> Gagal Muat', 'err');
+          showToast('Gagal memuat data Cloud: ' + (e.code || e.message), 'error');
+        }
+      }
+    }
+
+    window.syncFromCloudNow = () => loadFromCloud(true);
+
+    initFirebase();
   </script>
 </body>
 </html>
